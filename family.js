@@ -78,6 +78,11 @@ function isPerson(p) {
     return p && !p.grp && !p.lin;
 }
 
+function viaFatherName(person) {
+    const via = String(person?.via || "").split(",").map(s => s.trim()).filter(Boolean);
+    return via.length ? via[via.length - 1] : "";
+}
+
 function fatherOf(model, person) {
     if (!person) return null;
     const named = (model.lnOf.get(person.id) || []).find(s => /^father$/i.test(s.label || ""));
@@ -85,9 +90,26 @@ function fatherOf(model, person) {
         const p = model.byId.get(named.id);
         if (isPerson(p)) return p;
     }
-    if (!person.p || person.via) return null;
-    const p = model.byId.get(person.p);
-    return isPerson(p) ? p : null;
+    if (person.p) {
+        const p = model.byId.get(person.p);
+        if (isPerson(p)) return p;
+    }
+    return null;
+}
+
+function fatherPlain(model, person) {
+    const father = fatherOf(model, person);
+    if (father) return { id: father.id, name: displayName(model, father.id), clickable: true };
+    const last = viaFatherName(person);
+    if (last) return { id: null, name: last, clickable: false };
+    const m = String(person?.en || "").match(/\b(?:ibn|bin)\s+(.+)$/i);
+    return m ? { id: null, name: m[1].replace(/\s*\(.*\)$/, "").trim(), clickable: false } : null;
+}
+
+function motherPlain(model, person) {
+    const mother = motherOf(model, person.id);
+    if (mother && isPerson(mother)) return { id: mother.id, name: displayName(model, mother.id), clickable: true };
+    return null;
 }
 
 function motherOf(model, id) {
@@ -155,7 +177,7 @@ export function resolveFamily(model, id, visible = null) {
 
     for (const cid of model.children.get(id) || []) {
         const person = model.byId.get(cid);
-        if (!isPerson(person) || claimed.has(cid) || person.via) continue;
+        if (!isPerson(person) || claimed.has(cid)) continue;
         if (keep(person)) {
             addUnique(children, { id: cid, label: model.gender(person) === "f" ? "Daughter" : "Son" });
             claimed.add(cid);
@@ -193,12 +215,23 @@ export function resolveFamily(model, id, visible = null) {
         }
     }
 
-    return { father, mother, spouses, household, siblings, children, other, hidden };
+    return {
+        father,
+        mother,
+        fatherPlain: father ? null : fatherPlain(model, self),
+        motherPlain: mother ? null : motherPlain(model, self),
+        spouses,
+        household,
+        siblings,
+        children,
+        other,
+        hidden
+    };
 }
 
 function shortRole(role) {
     const r = String(role || "");
-    if (/umm walad/i.test(r)) return "Umm walad";
+    if (/umm walad/i.test(r)) return "Umm walad (mother of Ibrahim)";
     if (/master; father of her son/i.test(r)) return "Household";
     if (/freed & adopted son/i.test(r)) return "Adopted son";
     if (/freed and adopted by/i.test(r)) return "Freed him";
@@ -229,37 +262,48 @@ function groupBlock(model, title, items, emptyText) {
     return `<div class="famv-group"><div class="famv-k">${esc(title)}</div><div class="famv-chips">${items.map(it => personCard(model, it.id, it.label)).join("")}</div></div>`;
 }
 
+function parentSlot(model, linked, plain, role) {
+    if (linked) return personCard(model, linked.id, role, "famv-parent");
+    if (plain?.name) {
+        return `<div class="famv-card famv-parent famv-plain"><span class="famv-role">${esc(role)}</span><b>${esc(plain.name)}</b><span class="famv-note-inline">Named in the lineage</span></div>`;
+    }
+    return `<div class="famv-card famv-parent famv-plain"><span class="famv-role">${esc(role)}</span><b>Not named in this data</b></div>`;
+}
+
 export function familyHTML(model, id, opts = {}) {
     const self = model.byId.get(id);
     if (!self) return "";
     const fam = resolveFamily(model, id, opts.visible || null);
-    const parents = [fam.father, fam.mother].filter(Boolean);
-    const spouseTitle = fam.spouses.length > 1 && model.gender(self) !== "f" ? "Wives" : "Married to";
+    const spouseTitle = fam.spouses.length > 1 && model.gender(self) !== "f" ? "Wives" : "Spouse";
+    const sibs = [{ id, label: "This person", self: true }, ...fam.siblings];
+    const many = sibs.length > 3;
 
-    const parentRow = parents.length
-        ? `<div class="famv-parents">${parents.map(p => personCard(model, p.id, p.label, "famv-parent")).join("")}</div><div class="famv-line" aria-hidden="true"></div>`
-        : "";
-    const midRow = (fam.spouses.length || fam.siblings.length || fam.household.length)
-        ? `<div class="famv-line" aria-hidden="true"></div><div class="famv-mid">${fam.spouses.length ? groupBlock(model, spouseTitle, fam.spouses) : ""}${fam.household.length ? groupBlock(model, "Household", fam.household) : ""}${fam.siblings.length ? groupBlock(model, "Siblings", fam.siblings) : ""}</div>`
-        : "";
-    const childRow = fam.children.length
-        ? `<div class="famv-line" aria-hidden="true"></div><div class="famv-k">Children</div><div class="famv-children">${fam.children.map(ch => personCard(model, ch.id, ch.label, "famv-child")).join("")}</div>`
-        : "";
+    const parentRow = `<div class="famv-tier"><div class="famv-k">Parents</div><div class="famv-parents">${parentSlot(model, fam.father, fam.fatherPlain, "Father")}${parentSlot(model, fam.mother, fam.motherPlain, "Mother")}</div></div>`;
+    const midRow = `<div class="famv-tier"><div class="famv-k">This person and siblings</div>${many ? '<p class="famv-cue">Swipe sideways to see every sibling</p>' : ""}<div class="famv-sibs" tabindex="0">${sibs.map(it => it.self ? personCard(model, id, "This person", "famv-self") : personCard(model, it.id, it.label)).join("")}</div></div>`;
+    const house = [];
+    if (fam.spouses.length) house.push(groupBlock(model, spouseTitle, fam.spouses));
+    if (fam.household.length) house.push(groupBlock(model, "Household", fam.household.map(it => ({
+        ...it,
+        label: /umm walad|mother of ibrahim|master; father/i.test(it.label) ? "Umm walad (mother of Ibrahim)" : it.label
+    }))));
+    if (fam.children.length) house.push(`<div class="famv-group"><div class="famv-k">Children</div><div class="famv-children">${fam.children.map(ch => personCard(model, ch.id, ch.label, "famv-child")).join("")}</div></div>`);
     const other = fam.other.length ? groupBlock(model, "Also connected", fam.other) : "";
     const hidden = fam.hidden ? `<p class="famv-note">+ ${fam.hidden} related ${fam.hidden === 1 ? "person appears" : "people appear"} later in the journey.</p>` : "";
-    const none = !parents.length && !fam.siblings.length && !fam.spouses.length && !fam.household.length && !fam.children.length && !fam.other.length
-        ? `<p class="famv-empty">No family links are recorded for this person in the data yet.</p>`
-        : "";
+    const journey = opts.journey ? `<div class="famv-tier famv-journey"><div class="famv-k">Seerah journey</div>${opts.journey}</div>` : "";
 
     return `<section class="famv" aria-label="Family of ${esc(displayName(model, id))}">
-      <div class="lbl">Family</div>
+      <div class="lbl">Family hierarchy</div>
       ${parentRow}
-      <div class="famv-focus">${personCard(model, id, "This person", "famv-self")}</div>
+      <div class="famv-line" aria-hidden="true"></div>
       ${midRow}
-      ${childRow}
-      ${other}
-      ${none}
+      <div class="famv-line" aria-hidden="true"></div>
+      <div class="famv-tier">
+        <div class="famv-k">Spouse, children and household</div>
+        ${house.join("") || '<p class="famv-empty">No spouse or children are recorded for this person in the data yet.</p>'}
+        ${other}
+      </div>
+      ${journey}
       ${hidden}
-      <p class="famv-note">Tap a relative to centre the family on that person. Links are taken from both sides of the data.</p>
+      <p class="famv-note">Tap a relative to open that person's own family hierarchy and Seerah path. Links are taken from both sides of the data.</p>
     </section>`;
 }

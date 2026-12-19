@@ -642,6 +642,46 @@
       "l": "Ibn Hisham, al-Sirah al-Nabawiyyah (Arabic), ch. 25: the children of 'Abd al-Muttalib and their mothers",
       "u": "https://islam.ad/ar/ibnhisham/25"
      }
+    ],
+    [
+     "abdullah",
+     "Son"
+    ],
+    [
+     "abutalib",
+     "Son"
+    ],
+    [
+     "hamzah",
+     "Son"
+    ],
+    [
+     "abbas",
+     "Son"
+    ],
+    [
+     "abulahab",
+     "Son"
+    ],
+    [
+     "atikah",
+     "Daughter"
+    ],
+    [
+     "safiyyah",
+     "Daughter"
+    ],
+    [
+     "umaymah",
+     "Daughter"
+    ],
+    [
+     "barrah",
+     "Daughter"
+    ],
+    [
+     "abusufyanharith",
+     "Son"
     ]
    ],
    "endsrc": [
@@ -688,6 +728,50 @@
       "l": "Ibn Hisham, al-Sirah al-Nabawiyyah (Arabic), ch. 25: the children of 'Abd al-Muttalib and their mothers",
       "u": "https://islam.ad/ar/ibnhisham/25"
      }
+    ],
+    [
+     "muhammad",
+     "Son"
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abutalib",
+     "Brother"
+    ],
+    [
+     "hamzah",
+     "Half-brother"
+    ],
+    [
+     "abbas",
+     "Half-brother"
+    ],
+    [
+     "abulahab",
+     "Half-brother"
+    ],
+    [
+     "atikah",
+     "Sister"
+    ],
+    [
+     "safiyyah",
+     "Half-sister"
+    ],
+    [
+     "umaymah",
+     "Sister"
+    ],
+    [
+     "barrah",
+     "Sister"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ],
    "endsrc": [
@@ -824,6 +908,34 @@
     [
      "ibrahim",
      "Son"
+    ],
+    [
+     "abdullah",
+     "Father"
+    ],
+    [
+     "qasim",
+     "Son"
+    ],
+    [
+     "abdullahson",
+     "Son"
+    ],
+    [
+     "zaynab",
+     "Daughter"
+    ],
+    [
+     "ruqayyah",
+     "Daughter"
+    ],
+    [
+     "ummkulthum",
+     "Daughter"
+    ],
+    [
+     "fatimah",
+     "Daughter"
     ]
    ],
    "end": "Passed away in the house of 'A'ishah, a little after Zuhr on a Monday, 12 Rabi' al-Awwal 11 AH (ep 101).",
@@ -954,6 +1066,62 @@
     [
      "fatimahasad",
      "Wife"
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Brother"
+    ],
+    [
+     "hamzah",
+     "Half-brother"
+    ],
+    [
+     "abbas",
+     "Half-brother"
+    ],
+    [
+     "abulahab",
+     "Half-brother"
+    ],
+    [
+     "atikah",
+     "Sister"
+    ],
+    [
+     "safiyyah",
+     "Half-sister"
+    ],
+    [
+     "umaymah",
+     "Sister"
+    ],
+    [
+     "barrah",
+     "Sister"
+    ],
+    [
+     "ali",
+     "Son"
+    ],
+    [
+     "jafar",
+     "Son"
+    ],
+    [
+     "aqil",
+     "Son"
+    ],
+    [
+     "ummhani",
+     "Daughter"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ]
   },
@@ -998,6 +1166,46 @@
       "l": "Ibn Hisham, al-Sirah al-Nabawiyyah (Arabic), ch. 25: the children of 'Abd al-Muttalib and their mothers",
       "u": "https://islam.ad/ar/ibnhisham/25"
      }
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Half-brother"
+    ],
+    [
+     "abutalib",
+     "Half-brother"
+    ],
+    [
+     "hamzah",
+     "Half-brother"
+    ],
+    [
+     "abbas",
+     "Half-brother"
+    ],
+    [
+     "atikah",
+     "Half-sister"
+    ],
+    [
+     "safiyyah",
+     "Half-sister"
+    ],
+    [
+     "umaymah",
+     "Half-sister"
+    ],
+    [
+     "barrah",
+     "Half-sister"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ],
    "endsrc": [
@@ -1075,6 +1283,46 @@
       "l": "Ibn Hisham, al-Sirah al-Nabawiyyah (Arabic), ch. 25: the children of 'Abd al-Muttalib and their mothers",
       "u": "https://islam.ad/ar/ibnhisham/25"
      }
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Half-brother"
+    ],
+    [
+     "abutalib",
+     "Half-brother"
+    ],
+    [
+     "abbas",
+     "Half-brother"
+    ],
+    [
+     "abulahab",
+     "Half-brother"
+    ],
+    [
+     "atikah",
+     "Half-sister"
+    ],
+    [
+     "safiyyah",
+     "Sister"
+    ],
+    [
+     "umaymah",
+     "Half-sister"
+    ],
+    [
+     "barrah",
+     "Half-sister"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ]
   },
@@ -1132,6 +1380,46 @@
     [
      "ummfadl",
      "Wife"
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Half-brother"
+    ],
+    [
+     "abutalib",
+     "Half-brother"
+    ],
+    [
+     "hamzah",
+     "Half-brother"
+    ],
+    [
+     "abulahab",
+     "Half-brother"
+    ],
+    [
+     "atikah",
+     "Half-sister"
+    ],
+    [
+     "safiyyah",
+     "Half-sister"
+    ],
+    [
+     "umaymah",
+     "Half-sister"
+    ],
+    [
+     "barrah",
+     "Half-sister"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ]
   },
@@ -1165,6 +1453,46 @@
       "l": "Ibn Hisham, al-Sirah al-Nabawiyyah (Arabic), ch. 25: the children of 'Abd al-Muttalib and their mothers",
       "u": "https://islam.ad/ar/ibnhisham/25"
      }
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Brother"
+    ],
+    [
+     "abutalib",
+     "Brother"
+    ],
+    [
+     "hamzah",
+     "Half-brother"
+    ],
+    [
+     "abbas",
+     "Half-brother"
+    ],
+    [
+     "abulahab",
+     "Half-brother"
+    ],
+    [
+     "safiyyah",
+     "Half-sister"
+    ],
+    [
+     "umaymah",
+     "Sister"
+    ],
+    [
+     "barrah",
+     "Sister"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ]
   },
@@ -1188,6 +1516,46 @@
       "l": "Ibn Hisham, al-Sirah al-Nabawiyyah (Arabic), ch. 25: the children of 'Abd al-Muttalib and their mothers",
       "u": "https://islam.ad/ar/ibnhisham/25"
      }
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Half-brother"
+    ],
+    [
+     "abutalib",
+     "Half-brother"
+    ],
+    [
+     "hamzah",
+     "Brother"
+    ],
+    [
+     "abbas",
+     "Half-brother"
+    ],
+    [
+     "abulahab",
+     "Half-brother"
+    ],
+    [
+     "atikah",
+     "Half-sister"
+    ],
+    [
+     "umaymah",
+     "Half-sister"
+    ],
+    [
+     "barrah",
+     "Half-sister"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ],
    "mo": [
@@ -1314,6 +1682,38 @@
     [
      "asmaumays",
      "Later wife"
+    ],
+    [
+     "abutalib",
+     "Father"
+    ],
+    [
+     "jafar",
+     "Brother"
+    ],
+    [
+     "aqil",
+     "Brother"
+    ],
+    [
+     "ummhani",
+     "Sister"
+    ],
+    [
+     "hasan",
+     "Son"
+    ],
+    [
+     "husayn",
+     "Son"
+    ],
+    [
+     "zaynabali",
+     "Daughter"
+    ],
+    [
+     "ummkulthumali",
+     "Daughter"
     ]
    ],
    "src": [
@@ -1368,6 +1768,14 @@
     [
      "asmaumays",
      "Wife"
+    ],
+    [
+     "abutalib",
+     "Father"
+    ],
+    [
+     "ali",
+     "Brother"
     ]
    ],
    "src": [
@@ -1416,6 +1824,16 @@
      "Yasir Qadhi, Seerah ep 41 (lecture notes)",
      "https://arqadhi.blogspot.com/2015/11/041-battle-of-badr-6.html"
     ]
+   ],
+   "ln": [
+    [
+     "abutalib",
+     "Father"
+    ],
+    [
+     "ali",
+     "Brother"
+    ]
    ]
   },
   {
@@ -1441,6 +1859,34 @@
       "l": "Yasir Qadhi, Seerah ep 9 (lecture notes): all of the children of the Prophet ﷺ (except Ibrahim) were through Khadijah",
       "u": "https://arqadhi.blogspot.com/2015/11/009-marriage-to-khadija-re-building-ka.html"
      }
+    ],
+    [
+     "muhammad",
+     "Father"
+    ],
+    [
+     "abdullahson",
+     "Brother"
+    ],
+    [
+     "zaynab",
+     "Sister"
+    ],
+    [
+     "ruqayyah",
+     "Sister"
+    ],
+    [
+     "ummkulthum",
+     "Sister"
+    ],
+    [
+     "fatimah",
+     "Sister"
+    ],
+    [
+     "ibrahim",
+     "Half-brother"
     ]
    ],
    "src": [
@@ -1480,6 +1926,34 @@
     [
      "umamah",
      "Daughter"
+    ],
+    [
+     "muhammad",
+     "Father"
+    ],
+    [
+     "qasim",
+     "Brother"
+    ],
+    [
+     "abdullahson",
+     "Brother"
+    ],
+    [
+     "ruqayyah",
+     "Sister"
+    ],
+    [
+     "ummkulthum",
+     "Sister"
+    ],
+    [
+     "fatimah",
+     "Sister"
+    ],
+    [
+     "ibrahim",
+     "Half-brother"
     ]
    ],
    "src": [
@@ -1520,6 +1994,34 @@
     [
      "abdullahuthman",
      "Son"
+    ],
+    [
+     "muhammad",
+     "Father"
+    ],
+    [
+     "qasim",
+     "Brother"
+    ],
+    [
+     "abdullahson",
+     "Brother"
+    ],
+    [
+     "zaynab",
+     "Sister"
+    ],
+    [
+     "ummkulthum",
+     "Sister"
+    ],
+    [
+     "fatimah",
+     "Sister"
+    ],
+    [
+     "ibrahim",
+     "Half-brother"
     ]
    ],
    "endsrc": [
@@ -1565,6 +2067,34 @@
       "l": "Yasir Qadhi, Seerah ep 9 (lecture notes): all of the children of the Prophet ﷺ (except Ibrahim) were through Khadijah",
       "u": "https://arqadhi.blogspot.com/2015/11/009-marriage-to-khadija-re-building-ka.html"
      }
+    ],
+    [
+     "muhammad",
+     "Father"
+    ],
+    [
+     "qasim",
+     "Brother"
+    ],
+    [
+     "abdullahson",
+     "Brother"
+    ],
+    [
+     "zaynab",
+     "Sister"
+    ],
+    [
+     "ruqayyah",
+     "Sister"
+    ],
+    [
+     "fatimah",
+     "Sister"
+    ],
+    [
+     "ibrahim",
+     "Half-brother"
     ]
    ],
    "src": [
@@ -1622,6 +2152,34 @@
     [
      "ummkulthumali",
      "Daughter"
+    ],
+    [
+     "muhammad",
+     "Father"
+    ],
+    [
+     "qasim",
+     "Brother"
+    ],
+    [
+     "abdullahson",
+     "Brother"
+    ],
+    [
+     "zaynab",
+     "Sister"
+    ],
+    [
+     "ruqayyah",
+     "Sister"
+    ],
+    [
+     "ummkulthum",
+     "Sister"
+    ],
+    [
+     "ibrahim",
+     "Half-brother"
     ]
    ],
    "src": [
@@ -1658,6 +2216,34 @@
       "l": "Yasir Qadhi, Seerah ep 9 (lecture notes): all of the children of the Prophet ﷺ (except Ibrahim) were through Khadijah",
       "u": "https://arqadhi.blogspot.com/2015/11/009-marriage-to-khadija-re-building-ka.html"
      }
+    ],
+    [
+     "muhammad",
+     "Father"
+    ],
+    [
+     "qasim",
+     "Brother"
+    ],
+    [
+     "zaynab",
+     "Sister"
+    ],
+    [
+     "ruqayyah",
+     "Sister"
+    ],
+    [
+     "ummkulthum",
+     "Sister"
+    ],
+    [
+     "fatimah",
+     "Sister"
+    ],
+    [
+     "ibrahim",
+     "Half-brother"
     ]
    ],
    "src": [
@@ -2245,8 +2831,7 @@
    "ar": "عُثْمَان بن عَفَّان",
    "en": "'Uthman ibn 'Affan",
    "aka": "Dhu al-Nurayn",
-   "p": "abdshams",
-   "via": "Umayyah, Abu al-'As, 'Affan",
+   "p": "affan",
    "cl": "abdshams",
    "st": "muh",
    "rel": "Son-in-law: married Ruqayyah, then Umm Kulthum. One of the Ten promised Jannah.",
@@ -2281,6 +2866,10 @@
       "l": "Yasir Qadhi, Seerah ep 52 (lecture notes): 'Uthman married Umm Kulthum bint Muhammad",
       "u": "https://arqadhi.blogspot.com/2015/11/052-background-of-wives-of-muhammad-saw.html"
      }
+    ],
+    [
+     "affan",
+     "Father"
     ]
    ],
    "src": [
@@ -2707,8 +3296,7 @@
    "ar": "أَبُو بَكْر الصِّدِّيق",
    "en": "Abu Bakr al-Siddiq",
    "aka": "His name was 'Abdullah ibn 'Uthman (Abu Quhafah)",
-   "p": "taym",
-   "via": "Sa'd, Ka'b, 'Amr, 'Amir, Abu Quhafah",
+   "p": "abuquhafah",
    "cl": "taym",
    "st": "muh",
    "badr": "M",
@@ -2760,6 +3348,10 @@
     [
      "mistah",
      "Supported him"
+    ],
+    [
+     "abuquhafah",
+     "Father"
     ]
    ],
    "src": [
@@ -3199,8 +3791,7 @@
    "ar": "عُمَر بن الخَطَّاب",
    "en": "'Umar ibn al-Khattab",
    "aka": "Al-Faruq",
-   "p": "adi",
-   "via": "Razah, Qurt, 'Abdullah, Riyah, 'Abd al-'Uzza, Nufayl, al-Khattab",
+   "p": "khattab",
    "cl": "adi",
    "st": "muh",
    "badr": "M",
@@ -3239,6 +3830,18 @@
     [
      "fatimahkhattab",
      "Sister"
+    ],
+    [
+     "khattab",
+     "Father"
+    ],
+    [
+     "hafsah",
+     "Daughter"
+    ],
+    [
+     "abdullahumar",
+     "Son"
     ]
    ]
   },
@@ -3265,6 +3868,10 @@
     [
      "umar",
      "Brother"
+    ],
+    [
+     "khattab",
+     "Father"
     ]
    ],
    "src": [
@@ -14143,6 +14750,22 @@
     [
      "fatimah",
      "Mother"
+    ],
+    [
+     "ali",
+     "Father"
+    ],
+    [
+     "husayn",
+     "Brother"
+    ],
+    [
+     "zaynabali",
+     "Sister"
+    ],
+    [
+     "ummkulthumali",
+     "Sister"
     ]
    ]
   },
@@ -14177,6 +14800,22 @@
     [
      "fatimah",
      "Mother"
+    ],
+    [
+     "ali",
+     "Father"
+    ],
+    [
+     "hasan",
+     "Brother"
+    ],
+    [
+     "zaynabali",
+     "Sister"
+    ],
+    [
+     "ummkulthumali",
+     "Sister"
     ]
    ]
   },
@@ -14200,6 +14839,22 @@
     [
      "fatimah",
      "Mother"
+    ],
+    [
+     "ali",
+     "Father"
+    ],
+    [
+     "hasan",
+     "Brother"
+    ],
+    [
+     "husayn",
+     "Brother"
+    ],
+    [
+     "ummkulthumali",
+     "Sister"
     ]
    ],
    "fenote": "Not mentioned in the lecture notes (searched all 101 parts), so no episode number."
@@ -14224,6 +14879,22 @@
     [
      "fatimah",
      "Mother"
+    ],
+    [
+     "ali",
+     "Father"
+    ],
+    [
+     "hasan",
+     "Brother"
+    ],
+    [
+     "husayn",
+     "Brother"
+    ],
+    [
+     "zaynabali",
+     "Sister"
     ]
    ],
    "fenote": "Not mentioned in the lecture notes (searched all 101 parts), so no episode number."
@@ -14340,6 +15011,30 @@
     [
      "muhammad",
      "Father"
+    ],
+    [
+     "qasim",
+     "Half-brother"
+    ],
+    [
+     "abdullahson",
+     "Half-brother"
+    ],
+    [
+     "zaynab",
+     "Half-sister"
+    ],
+    [
+     "ruqayyah",
+     "Half-sister"
+    ],
+    [
+     "ummkulthum",
+     "Half-sister"
+    ],
+    [
+     "fatimah",
+     "Half-sister"
     ]
    ]
   },
@@ -14441,6 +15136,10 @@
     [
      "abdullahumar",
      "Brother"
+    ],
+    [
+     "umar",
+     "Father"
     ]
    ]
   },
@@ -14898,6 +15597,48 @@
      "Wikipedia (Arabic): أبو سفيان بن الحارث (last resort)",
      "https://ar.wikipedia.org/wiki/أبو_سفيان_بن_الحارث"
     ]
+   ],
+   "ln": [
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Brother"
+    ],
+    [
+     "abutalib",
+     "Brother"
+    ],
+    [
+     "hamzah",
+     "Brother"
+    ],
+    [
+     "abbas",
+     "Brother"
+    ],
+    [
+     "abulahab",
+     "Brother"
+    ],
+    [
+     "atikah",
+     "Sister"
+    ],
+    [
+     "safiyyah",
+     "Sister"
+    ],
+    [
+     "umaymah",
+     "Sister"
+    ],
+    [
+     "barrah",
+     "Sister"
+    ]
    ]
   },
   {
@@ -15010,6 +15751,12 @@
     [
      "Wikipedia (Arabic): أبو قحافة (last resort)",
      "https://ar.wikipedia.org/wiki/أبو_قحافة"
+    ]
+   ],
+   "ln": [
+    [
+     "abubakr",
+     "Son"
     ]
    ]
   },
@@ -16755,6 +17502,10 @@
     [
      "hafsah",
      "Sister"
+    ],
+    [
+     "umar",
+     "Father"
     ]
    ]
   },
@@ -16953,6 +17704,16 @@
      "Sahih al-Bukhari 357",
      "https://sunnah.com/bukhari:357"
     ]
+   ],
+   "ln": [
+    [
+     "abutalib",
+     "Father"
+    ],
+    [
+     "ali",
+     "Brother"
+    ]
    ]
   },
   {
@@ -17133,6 +17894,46 @@
       "l": "Yasir Qadhi, Seerah ep 69 (lecture notes): Zaynab's mother was Umayma bint 'Abd al-Muttalib",
       "u": "https://arqadhi.blogspot.com/2015/11/069-prophet-saw-marriage-to-zaynab.html"
      }
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Brother"
+    ],
+    [
+     "abutalib",
+     "Brother"
+    ],
+    [
+     "hamzah",
+     "Half-brother"
+    ],
+    [
+     "abbas",
+     "Half-brother"
+    ],
+    [
+     "abulahab",
+     "Half-brother"
+    ],
+    [
+     "atikah",
+     "Sister"
+    ],
+    [
+     "safiyyah",
+     "Half-sister"
+    ],
+    [
+     "barrah",
+     "Sister"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ]
   },
@@ -17177,6 +17978,46 @@
       "l": "Yasir Qadhi, Seerah ep 17 (lecture notes): Abu Salamah's mother was 'Abdullah's sister",
       "u": "https://arqadhi.blogspot.com/2015/11/017-second-migration-to-abyssinia_26.html"
      }
+    ],
+    [
+     "abdmuttalib",
+     "Father"
+    ],
+    [
+     "abdullah",
+     "Brother"
+    ],
+    [
+     "abutalib",
+     "Brother"
+    ],
+    [
+     "hamzah",
+     "Half-brother"
+    ],
+    [
+     "abbas",
+     "Half-brother"
+    ],
+    [
+     "abulahab",
+     "Half-brother"
+    ],
+    [
+     "atikah",
+     "Sister"
+    ],
+    [
+     "safiyyah",
+     "Half-sister"
+    ],
+    [
+     "umaymah",
+     "Sister"
+    ],
+    [
+     "abusufyanharith",
+     "Brother"
     ]
    ]
   },
@@ -17464,6 +18305,66 @@
       "l": "Ibn Hisham (Arabic): Abu Jahl and al-Harith ibn Hisham went to 'Ayyash, \"their cousin and their brother by their mother\" (the Hijrah of 'Umar)",
       "u": "https://raw.githubusercontent.com/OpenITI/0225AH/master/data/0213IbnHisham/0213IbnHisham.SiraNabawiyya/0213IbnHisham.SiraNabawiyya.Shamela0007450-ara1"
      }
+    ]
+   ]
+  },
+  {
+   "id": "khattab",
+   "en": "Al-Khattab ibn Nufayl",
+   "ar": "الخَطَّاب بن نُفَيْل",
+   "p": "adi",
+   "via": "Nufayl",
+   "cl": "adi",
+   "st": "anc",
+   "rel": "Father of 'Umar ibn al-Khattab",
+   "mo": [
+    [
+     "Named as the father of 'Umar",
+     18
+    ]
+   ],
+   "src": [
+    [
+     "Ibn Hisham, al-Sirah al-Nabawiyyah: the lineage of 'Umar ibn al-Khattab",
+     "https://islam.ad/ar/ibnhisham/1"
+    ]
+   ],
+   "ln": [
+    [
+     "umar",
+     "Son"
+    ],
+    [
+     "fatimahkhattab",
+     "Daughter"
+    ]
+   ]
+  },
+  {
+   "id": "affan",
+   "en": "'Affan ibn Abi al-'As",
+   "ar": "عَفَّان بن أَبِي الْعَاص",
+   "p": "abdshams",
+   "via": "Umayyah, Abu al-'As",
+   "cl": "abdshams",
+   "st": "anc",
+   "rel": "Father of 'Uthman ibn 'Affan",
+   "mo": [
+    [
+     "Named as the father of 'Uthman",
+     11
+    ]
+   ],
+   "src": [
+    [
+     "Ibn Hisham, al-Sirah al-Nabawiyyah: the lineage of 'Uthman ibn 'Affan",
+     "https://islam.ad/ar/ibnhisham/1"
+    ]
+   ],
+   "ln": [
+    [
+     "uthman",
+     "Son"
     ]
    ]
   }
