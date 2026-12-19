@@ -58,6 +58,17 @@ import {
 import {
     createQuizBank as Ge
 } from "./jquiz.js";
+import {
+    sceneForStep,
+    isChapter1Step
+} from "./scenes.js";
+import {
+    storyHTML,
+    discoveryHTML,
+    mountStory,
+    crossfadeScene,
+    stopAtmosphere
+} from "./story.js";
 import * as v from "./store.js";
 const q = e => document.querySelector(e),
     _ = () => matchMedia("(min-width:768px)").matches,
@@ -84,7 +95,11 @@ let m, b = [],
     z = "map",
     V = null,
     Me = null,
-    Y = [];
+    Y = [],
+    storyOn = true,
+    classicPeek = false,
+    fullTrail = false,
+    lastStoryScene = null;
 async function qe(e) {
     const t = await fetch(e, {
         cache: "no-cache"
@@ -157,12 +172,15 @@ async function Ze() {
         openPerson: he,
         openMenu: Ce,
         openQuiz: le,
+        openQuizHub,
         showHome: se,
         openReference: oe,
         state: () => ({
             cur: y,
             step: b[y]?.id,
-            view: z
+            view: z,
+            story: storyOn && !classicPeek && isChapter1Step(b[y]),
+            fullTrail
         })
     }
 }
@@ -260,11 +278,15 @@ function A(e) {
 
 function pe(e) {
     for (const t of ["#home", "#stepScr", "#qScr"]) q(t).hidden = t !== e;
-    document.body.dataset.scr = e.slice(1)
+    document.body.dataset.scr = e.slice(1);
+    if (e !== "#stepScr") {
+        stopAtmosphere();
+        document.body.classList.remove("story-on");
+    }
 }
 
 function se() {
-    N(), pe("#home"), Ee();
+    N(), stopAtmosphere(), document.body.classList.remove("story-on"), pe("#home"), Ee();
     try {
         history.replaceState(null, "", location.pathname + location.search)
     } catch {}
@@ -283,9 +305,10 @@ function Ee() {
             return '<button class="chrow c-' + p + (s && k.get(s) === d.n ? " c-here" : "") + '" data-ch="' + d.n + '"><span class="chn">' + d.n + '</span><span class="cht"><b>' + c(d.en) + "</b><small>" + f(d.sub) + "</small>" + (o ? '<i class="bar"><i style="width:' + Math.round(100 * o / u.length) + '%"></i></i>' : "") + "</span>" + r + "</button>"
         }).join(""),
         a = s ? F.get(s) : null,
-        l = a ? '<div class="cont"><div class="k">Continue \xB7 Chapter ' + k.get(a.id) + " \xB7 Step " + (O(k.get(a.id)).indexOf(a) + 1) + " of " + O(k.get(a.id)).length + '</div><div class="ct">' + f(a.t) + '</div><button class="btn inv" data-go-step="' + a.id + '">Carry on</button></div>' : `<div class="cont"><div class="k">Bismillah</div><div class="ct">The life of the Prophet \uFDFA, step by step</div><p>Eight chapters, from the Ka'bah's founding to his passing \uFDFA. Each step shows what helps it make sense, and each chapter ends with a short quiz.</p><button class="btn inv" data-ch="1">Begin</button></div>`,
+        storyBtn = '<button class="btn story-cta" data-act="storymode">Story Mode</button>',
+        l = a ? '<div class="cont"><div class="k">Continue \xB7 Chapter ' + k.get(a.id) + " \xB7 Step " + (O(k.get(a.id)).indexOf(a) + 1) + " of " + O(k.get(a.id)).length + '</div><div class="ct">' + f(a.t) + '</div><div class="cont-acts"><button class="btn inv" data-go-step="' + a.id + '">Carry on</button>' + storyBtn + "</div></div>" : `<div class="cont"><div class="k">Bismillah</div><div class="ct">The life of the Prophet \uFDFA, step by step</div><p>Eight chapters, from the Ka'bah's founding to his passing \uFDFA. Chapter 1 opens in cinematic Story Mode, with Map, Family and Quiz one tap away.</p><div class="cont-acts"><button class="btn inv" data-ch="1">Begin</button>${storyBtn}</div></div>`,
         i = Object.values(e.wrong || {}).filter(d => d && d.n > 0).length;
-    q("#home").innerHTML = '<div class="hm"><header class="hm-h"><div><div class="k">The Seerah <span lang="ar">\u0627\u0644\u0633\u064A\u0631\u0629 \u0627\u0644\u0646\u0628\u0648\u064A\u0629</span></div><h1>Your journey</h1></div><div class="ibs"><button class="ib" data-act="search" aria-label="Search">' + x.search + '</button><button class="ib" data-act="menu" aria-label="Menu">' + x.menu + "</button></div></header>" + l + '<div class="hm-q">' + (i ? '<button class="pill" data-act="review">Review \xB7 ' + i + " to look at again</button>" : '<button class="pill" data-act="review">Review</button>') + '<button class="pill" data-act="quizhub">Quiz</button><button class="pill" data-act="lessons">Lessons</button><button class="pill" data-act="bookmarks">Saved</button></div><div class="lbl">Eight chapters</div><div class="chs">' + n + `</div><p class="foot">Follows Yasir Qadhi's Seerah series. Every step names its sources; where reports differ, the app says so.</p></div>`
+    q("#home").innerHTML = '<div class="hm"><header class="hm-h"><div><div class="k">The Seerah <span lang="ar">\u0627\u0644\u0633\u064A\u0631\u0629 \u0627\u0644\u0646\u0628\u0648\u064A\u0629</span></div><h1>Your journey</h1></div><div class="ibs"><button class="ib story-ib" data-act="storymode" aria-label="Story Mode">Story</button><button class="ib" data-act="search" aria-label="Search">' + x.search + '</button><button class="ib" data-act="menu" aria-label="Menu">' + x.menu + "</button></div></header>" + l + '<div class="hm-q">' + (i ? '<button class="pill" data-act="review">Review \xB7 ' + i + " to look at again</button>" : '<button class="pill" data-act="review">Review</button>') + '<button class="pill story-pill" data-act="storymode">Story Mode</button><button class="pill" data-act="quizhub">Quiz</button><button class="pill" data-act="lessons">Lessons</button><button class="pill" data-act="bookmarks">Saved</button></div><div class="lbl">Eight chapters</div><div class="chs">' + n + `</div><p class="foot">Follows Yasir Qadhi's Seerah series. Every step names its sources; where reports differ, the app says so.</p></div>`
 }
 
 function C(e, t = {}) {
@@ -295,7 +318,13 @@ function C(e, t = {}) {
     const n = b[e];
     v.set(a => {
         a.pos = n.id, a.posTs = Date.now(), a.seen[n.id] = 1
-    }), N(), pe("#stepScr"), z = "map", nt();
+    }), N(), pe("#stepScr"), z = "map";
+    if (t.story) {
+        storyOn = true;
+        classicPeek = false;
+    }
+    if (wantStory()) renderStory();
+    else nt();
     try {
         history.replaceState(null, "", "#" + n.id)
     } catch {}
@@ -331,7 +360,150 @@ function X(e) {
 let je = [];
 const at = () => je;
 
+function wantStory() {
+    return storyOn && !classicPeek && isChapter1Step(b[y]);
+}
+
+function storyPeopleHTML(e) {
+    const M = (e.people || []).filter(ee);
+    if (!M.length) return "";
+    return `<div class="who"><span class="lbl">Who's here</span>` + M.map(T => '<button class="pp" data-go="' + c(T) + '"><b>' + c(E(T)) + "</b><small>" + c(I(S(T))) + "</small></button>").join("") + "</div>";
+}
+
+function renderStory() {
+    const e = b[y],
+        t = 1,
+        s = b.filter(isChapter1Step),
+        n = s.indexOf(e),
+        scene = sceneForStep(e.id);
+    if (!scene) {
+        classicPeek = true;
+        nt();
+        return;
+    }
+    stopAtmosphere();
+    document.body.classList.add("story-on");
+    document.body.classList.remove("full");
+    const host = q("#story");
+    host.hidden = false;
+    q("#vis").hidden = true;
+    q("#topbar").hidden = true;
+    q("#sheet").hidden = true;
+    q("#fbar").hidden = true;
+    const ay = ayahsForStep(e.id).map(v => ayahHTML(v, c)).join("");
+    const src = (e.src || []).length ? '<p class="src-en">' + c(englishSource((e.src[0].l || e.src[0][0] || ""))) + "</p>" : "";
+    const live = host.querySelector(".st-root");
+    if (live) {
+        const panel = host.querySelector("#storyPanelBody");
+        if (panel) {
+            host.querySelector(".st-meta small").textContent = (e.date || "") + " · Step " + (n + 1) + " of " + s.length;
+            host.querySelector(".st-meta .bar>i").style.width = ((n + 1) / s.length * 100).toFixed(1) + "%";
+            panel.innerHTML = '<div class="k">Chapter ' + t + ' · Story Mode</div><h1>' + f(e.t) + '</h1><p class="st-sum">' + f(e.text) + "</p>" + storyPeopleHTML(e) + '<details class="st-src"><summary>Sources &amp; Reflection</summary>' + (e.rem ? '<div class="rem"><b>Remember</b>' + f(e.rem) + "</div>" : "") + ay + src + '<button class="lnk" data-act="more">Read more · where reports differ · sources ›</button></details>';
+            const prev = host.querySelector('.st-nav [data-act="prev"]');
+            if (prev) prev.disabled = y === 0;
+            const go = host.querySelector('.st-nav [data-act="next"]');
+            if (go) go.textContent = (n === s.length - 1 ? "Chapter 1 quiz" : "Next step") + " ›";
+        }
+        const disc = host.querySelector("#storyDisc");
+        if (disc) disc.hidden = true;
+        if (lastStoryScene !== scene.id) crossfadeScene(host, scene);
+        lastStoryScene = scene.id;
+        return;
+    }
+    host.innerHTML = storyHTML({
+        step: {
+            date: e.date,
+            titleHTML: f(e.t),
+            summaryHTML: f(e.text),
+            rememberHTML: e.rem ? '<div class="rem"><b>Remember</b>' + f(e.rem) + "</div>" : ""
+        },
+        chapter: t,
+        index: n,
+        total: s.length,
+        scene,
+        peopleHTML: storyPeopleHTML(e),
+        ayahHTML: ay,
+        sourceHTML: src,
+        nextLabel: n === s.length - 1 ? "Chapter 1 quiz" : "Next step",
+        prevDisabled: y === 0
+    });
+    if (lastStoryScene && lastStoryScene !== scene.id) {
+        const img = host.querySelector("#storyImgA");
+        if (img) img.src = scene.file;
+    }
+    lastStoryScene = scene.id;
+    mountStory(host, scene);
+    bindStorySwipe(host.querySelector("#storyStage"));
+}
+
+function openDiscovery(hotId) {
+    const scene = sceneForStep(b[y]?.id);
+    const hot = scene?.hotspots.find(h => h.id === hotId);
+    const box = q("#storyDisc");
+    if (!hot || !box) return;
+    const ay = ayahsForStep(b[y].id).map(v => ayahHTML(v, c)).join("");
+    box.innerHTML = discoveryHTML(hot, ay, storyPeopleHTML(b[y]));
+    box.hidden = false;
+}
+
+function bindStorySwipe(stage) {
+    if (!stage || stage.dataset.swipeBound) return;
+    stage.dataset.swipeBound = "1";
+    let sx = null, sy = null;
+    stage.addEventListener("touchstart", n => {
+        if (n.target.closest(".st-hot, .st-disc, .st-card, .st-panel")) return;
+        sx = n.touches[0].clientX;
+        sy = n.touches[0].clientY;
+    }, { passive: true });
+    stage.addEventListener("touchend", n => {
+        if (sx === null) return;
+        const dx = n.changedTouches[0].clientX - sx;
+        const dy = n.changedTouches[0].clientY - sy;
+        sx = null;
+        if (Y.length) return;
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+            if (dx < 0) document.querySelector('.st-nav [data-act="next"]')?.click();
+            else if (y > 0) C(y - 1);
+        }
+    }, { passive: true });
+}
+
+function showClassic() {
+    classicPeek = true;
+    stopAtmosphere();
+    document.body.classList.remove("story-on");
+    const host = q("#story");
+    if (host) {
+        host.hidden = true;
+        host.innerHTML = "";
+    }
+    lastStoryScene = null;
+    q("#vis").hidden = false;
+    q("#topbar").hidden = false;
+    q("#sheet").hidden = false;
+    nt();
+}
+
+function enterStoryMode() {
+    storyOn = true;
+    classicPeek = false;
+    const first = O(1)[0];
+    const pos = v.get().pos;
+    if (pos && k.get(pos) === 1) C(R.get(pos));
+    else if (document.body.dataset.scr === "stepScr" && isChapter1Step(b[y])) C(y);
+    else if (first) C(R.get(first.id));
+}
+
 function nt() {
+    document.body.classList.remove("story-on");
+    stopAtmosphere();
+    const storyHost = q("#story");
+    if (storyHost) {
+        storyHost.hidden = true;
+    }
+    q("#vis").hidden = false;
+    q("#topbar").hidden = false;
+    q("#sheet").hidden = false;
     const e = b[y],
         t = k.get(e.id),
         s = O(t),
@@ -342,7 +514,7 @@ function nt() {
         d = ae(e),
         u = v.get(),
         o = u.bm?.[e.id]?.on;
-    q("#topbar").innerHTML = '<button class="tb-t" data-act="chapter" aria-label="Chapter overview"><span class="k">Chapter ' + t + " \xB7 " + c(a.en) + '</span><span class="n">Step ' + (n + 1) + " of " + s.length + '</span><i class="bar"><i style="width:' + ((n + 1) / s.length * 100).toFixed(1) + '%"></i></i></button><button class="ib" data-act="search" aria-label="Search">' + x.search + '</button><button class="ib" data-act="menu" aria-label="Menu">' + x.menu + "</button>";
+    q("#topbar").innerHTML = '<button class="tb-t" data-act="chapter" aria-label="Chapter overview"><span class="k">Chapter ' + t + " \xB7 " + c(a.en) + '</span><span class="n">Step ' + (n + 1) + " of " + s.length + '</span><i class="bar"><i style="width:' + ((n + 1) / s.length * 100).toFixed(1) + '%"></i></i></button>' + (isChapter1Step(e) ? '<button class="ib story-ib" data-act="storymode" aria-label="Story Mode">Story</button>' : "") + '<button class="ib" data-act="search" aria-label="Search">' + x.search + '</button><button class="ib" data-act="menu" aria-label="Menu">' + x.menu + "</button>";
     const h = (e.pl || []).map(W).filter(Boolean)[0],
         p = (h ? '<span class="chip c-t">' + c(h.en) + "</span>" : "") + '<span class="chip">' + c(e.date || "") + "</span>" + (e.eps && e.eps.length && Z[Math.min(...e.eps)]?.yt ? '<a class="chip c-l" href="' + c(Z[Math.min(...e.eps)].yt) + '" target="_blank" rel="noopener">' + x.play + de(e) + "</a>" : de(e) ? '<span class="chip">' + de(e) + "</span>" : "") + st(e),
         r = l ? '<div class="stg"><span>' + c(l.en) + " \xB7 part " + (l.ids.indexOf(e.id) + 1) + " of " + l.ids.length + "</span><i>" + l.ids.map(T => '<b class="' + (T === e.id ? "on" : R.get(T) < y ? "past" : "") + '" data-go-step="' + T + '" title="' + c(F.get(T)?.t || "") + '"></b>').join("") + "</i></div>" : "",
@@ -382,17 +554,26 @@ function ne(e) {
         l = '<button class="ib vfull" data-act="full" aria-label="' + (document.body.classList.contains("full") ? "Exit full screen" : "Full screen") + '">' + (document.body.classList.contains("full") ? x.unfull : x.full) + "</button>";
     let i = "";
     const d = n && z === "family" ? "family" : e;
-    s.dataset.kind = d, d === "map" ? i = lt(t) : d === "family" ? i = `<div class="vcard"><div class="vc-h"><b>How they're related</b><span>` + (G(t) ? '<i class="k a"></i>' + c(G(t)[0].en) + ' <i class="k b"></i>' + c(G(t)[1].en) : "") + '</span></div><div class="kin-scroll">' + ge(m, Le(t), {
-        sideOf: ot(t),
-        sub: h => I(S(h)),
-        spouses: h => te(h)
-    }) + '</div><p class="vc-n">Grey names are the ancestors that join them. Tap a name.</p></div>' : d === "kids" ? i = ct(t, we[t.id]) : d === "line" ? i = dt(ke[t.id], t.id === "s9" ? "muhammad" : "fihr") : d === "clans" ? i = pt(Se[t.id]) : i = ue(t);
-    const u = d === "map" ? X(t) : [],
-        o = u.length ? '<div class="mleg">' + u.map(h => '<span class="' + h.side + '"><i></i>' + c(h.label) + "</span>").join("") + "</div>" : "";
-    s.innerHTML = '<div class="v-in">' + i + "</div>" + o + a + l, d === "family" && requestAnimationFrame(() => {
-        const h = s.querySelector(".kin-scroll");
-        h && (h.scrollLeft = (h.scrollWidth - h.clientWidth) / 2)
+    s.dataset.kind = d, d === "map" ? i = lt(t) : d === "family" ? i = familyStepHTML(t) : d === "kids" ? i = ct(t, we[t.id]) : d === "line" ? i = dt(ke[t.id], t.id === "s9" ? "muhammad" : "fihr") : d === "clans" ? i = pt(Se[t.id]) : i = ue(t);
+    const trailTog = d === "map" ? '<button class="trail-tog' + (fullTrail ? " on" : "") + '" data-act="fulltrail" aria-pressed="' + fullTrail + '">Full trail</button>' : "";
+    s.innerHTML = '<div class="v-in">' + i + "</div>" + trailTog + a + l, d === "family" && requestAnimationFrame(() => {
+        const row = s.querySelector(".famv-sibs"),
+            self = row && row.querySelector(".famv-self");
+        if (row && self) row.scrollLeft = Math.max(0, self.offsetLeft - row.clientWidth / 2 + self.offsetWidth / 2);
+        s.querySelectorAll(".famv-sibs").forEach(h => {
+            const me = h.querySelector(".famv-self");
+            if (me) h.scrollLeft = Math.max(0, me.offsetLeft - h.clientWidth / 2 + me.offsetWidth / 2);
+        })
     }), d === "map" && requestAnimationFrame(() => animateMap(s))
+}
+
+function familyStepHTML(step) {
+    const ids = Le(step);
+    const focus = ids.includes(m.prophet?.id) ? m.prophet.id : ids[0];
+    if (!focus) return ue(step);
+    return `<div class="vcard fam-cine"><div class="vc-h"><b>Family</b><span>Parents, siblings, household</span></div>` + familyHTML(m, focus, {
+        visible: familyVisible()
+    }) + (ids.length > 1 ? '<div class="who"><span class="lbl">Also in this step</span>' + ids.filter(id => id !== focus).map(id => '<button class="pp" data-go="' + c(id) + '"><b>' + c(E(id)) + "</b><small>" + c(I(S(id))) + "</small></button>").join("") + "</div>" : "") + "</div>";
 }
 
 function ot(e) {
@@ -406,20 +587,19 @@ function lt(e) {
         s = t.clientWidth || 390,
         n = t.clientHeight || 400,
         a = document.body.classList.contains("full"),
-        l = (_() ? 96 : 92) + (X(e).length ? 30 : 0),
+        l = (_() ? 96 : 92) + 8,
         i = a ? 90 : _() ? 20 : 34,
-        d = X(e).map(o => ({
-            ...o,
-            label: ""
-        })),
+        d = [],
         u = (e.pl || []).filter(o => W(o));
     const unlocked = unlockedPlaces(),
-        trail = journeyTrail();
+        trailAll = journeyTrail(),
+        trail = fullTrail ? trailAll : trailAll.slice(-2);
     return ce({
         focus: u,
         routes: d,
         unlocked,
         trail,
+        fullTrail,
         animate: true,
         w: s,
         h: n,
@@ -577,11 +757,7 @@ function N() {
 
 function personCardHTML(e) {
     const t = S(e);
-    const n = e === m.prophet?.id ? "" : '<details class="sec fam-line"><summary>How ' + (m.gender(t) === "f" ? "she" : "he") + ' meets the Prophet\u2019s \uFDFA line</summary><div class="kin-scroll">' + ge(m, [e, m.prophet.id], {
-            sideOf: r => r === e ? "a" : "n",
-            sub: r => r === e ? I(t) : "",
-            spouses: r => r === e ? te(e) : []
-        }) + "</div></details>",
+    const n = "",
         d = (t.mo || []).map(([r, M]) => {
             const g = b.find(w => (w.people || []).includes(e) && (w.eps || []).includes(M));
             return {
@@ -593,7 +769,8 @@ function personCardHTML(e) {
         u = b.filter(r => (r.people || []).includes(e) && stepUnlocked(r)),
         o = (d.length ? d.filter(r => !r.ep || r.ep <= spoilerMaxEp()).map(r => "<" + (r.st ? 'button data-go-step="' + r.st.id + '"' : "div") + ' class="mo"><span class="tag t-t">' + (r.st ? "Ch " + k.get(r.st.id) : "Ep " + r.ep) + "</span><span>" + f(r.t) + "</span>" + (r.st ? "<i>\u203A</i>" : "") + "</" + (r.st ? "button" : "div") + ">").join("") : "") || u.map(r => '<button data-go-step="' + r.id + '" class="mo"><span class="tag t-t">Ch ' + k.get(r.id) + "</span><span>" + f(r.t) + "</span><i>\u203A</i></button>").join(""),
         h = m.flagText(e) || t.lun || "";
-    return '<div class="pc-h"><h2>' + c(E(e)) + '</h2><div class="pc-ar" lang="ar" dir="rtl">' + c(t.ar || "") + "</div>" + (m.honor(t) ? '<div class="pc-hon" lang="ar">' + c(m.honor(t)) + "</div>" : "") + '</div><p class="pc-r">' + [t.rel || t.sx ? f(t.rel || t.sx) : "", t.aka ? '<span class="t">' + c(t.aka) + "</span>" : ""].filter(Boolean).join(" \xB7 ") + "</p>" + familyHTML(m, e, {
+    const era = e === m.prophet?.id ? "The Prophet ﷺ" : t.st === "anc" ? "Ancestor" : /wife|Mother of the Believers/i.test(t.rel || "") ? "Mother of the Believers" : t.badr ? "Companion era" : "Seerah";
+    return '<div class="pc-banner"><div class="pc-arabesque" aria-hidden="true"></div><div class="pc-emblem" aria-hidden="true"></div><div class="pc-h"><span class="pc-badge">' + c(era) + (t.rel || t.sx ? " · " + c(I(t)) : "") + '</span><h2>' + c(E(e)) + '</h2><div class="pc-ar" lang="ar" dir="rtl">' + c(t.ar || "") + "</div>" + (m.honor(t) ? '<div class="pc-hon" lang="ar">' + c(m.honor(t)) + "</div>" : "") + '</div></div><p class="pc-r">' + [t.rel || t.sx ? f(t.rel || t.sx) : "", t.aka ? '<span class="t">' + c(t.aka) + "</span>" : ""].filter(Boolean).join(" \xB7 ") + "</p>" + familyHTML(m, e, {
         visible: familyVisible(),
         journey: o || '<p class="famv-empty">No unlocked milestone names this person yet.</p>'
     }) + n + (h ? '<div class="diff"><b>Note</b>' + f(h) + "</div>" : "") + me((t.src || []).map(src => Array.isArray(src) ? [englishSource(src[0]), src[1]] : src), "Sources for " + E(e))
@@ -792,7 +969,7 @@ function wt() {
 }
 
 function kt() {
-    B(`<h2>Sources and about</h2><p>A personal study companion that follows Yasir Qadhi's Seerah series, step by step. Every step names what it rests on: the Qur'an, hadith (with grades where given) and the classical Seerah books, mainly Ibn Hisham's Life of the Messenger of Allah, based on Ibn Ishaq. Where reports differ, the app shows each and doesn't choose. Arabic titles are given with a plain English description.</p><p>The map is a self-contained historical drawing of the 6th–7th century world around the Hijaz, not to scale; places marked “approx.” have uncertain locations. Family cards show parents, the person with siblings on one row, then spouses, children and that person's journey.</p><p>Anchor steps show bundled landscape and site photographs from Wikimedia Commons, with credit, and verified Qur'an passages with M.A.S. Abdel Haleem's English.</p><p class="muted small">Episode links open the lecture on YouTube and the lecture notes at arqadhi.blogspot.com. Fonts: Inter and Noto Naskh Arabic (SIL Open Font License).</p>`, "list")
+    B(`<h2>Sources and about</h2><p>A personal study companion that follows Yasir Qadhi's Seerah series, step by step. Every step names what it rests on: the Qur'an, hadith (with grades where given) and the classical Seerah books, mainly Ibn Hisham's Life of the Messenger of Allah, based on Ibn Ishaq. Where reports differ, the app shows each and doesn't choose. Arabic titles are given with a plain English description.</p><p>Chapter 1 can be explored in cinematic Story Mode: environment paintings only, with no depiction of any person. The map is a self-contained historical drawing of the 6th–7th century world around the Hijaz, not to scale; places marked “approx.” have uncertain locations. Family cards show parents, the person with siblings on one row, then spouses, children and that person's journey, without connector lines.</p><p>Anchor steps show bundled landscape and site photographs from Wikimedia Commons, with credit, and verified Qur'an passages with M.A.S. Abdel Haleem's English.</p><p class="muted small">Episode links open the lecture on YouTube and the lecture notes at arqadhi.blogspot.com. Fonts: Inter and Noto Naskh Arabic (SIL Open Font License).</p>`, "list")
 }
 
 function oe(e = "tree", t) {
@@ -1003,7 +1180,7 @@ function inspectPlace(id) {
 
 function be(e) {
     const t = e === "auto" || !e ? matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" : e;
-    document.documentElement.dataset.theme !== t && (document.documentElement.dataset.theme = t, document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#101316" : "#F7F5F0")
+    document.documentElement.dataset.theme !== t && (document.documentElement.dataset.theme = t, document.querySelector("meta[name=theme-color]").content = t === "dark" ? "#0c0a08" : "#1a140e")
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => be(v.get().theme));
 
@@ -1021,7 +1198,12 @@ function qt() {
         const top = Y[Y.length - 1];
         if (top && !top.contains(n.target)) return;
         const a = n.target,
-            place = a.closest("[data-place]");
+            hot = a.closest("[data-hot]");
+        if (hot) {
+            n.preventDefault(), openDiscovery(hot.dataset.hot);
+            return
+        }
+        const place = a.closest("[data-place]");
         if (place) {
             n.preventDefault(), inspectPlace(place.dataset.place);
             return
@@ -1091,18 +1273,37 @@ function qt() {
         if (g)
             if (g === "close") P();
             else if (g === "backov") backOverlay();
-            else if (g === "next") {
-            const w = b[y],
-                T = k.get(w.id),
-                H = O(T);
-            H.indexOf(w) === H.length - 1 ? le(T) : C(y + 1)
+            else if (g === "hot-close") {
+                const box = q("#storyDisc");
+                if (box) box.hidden = true;
+            } else if (g === "storymode") enterStoryMode();
+            else if (g === "story-classic") showClassic();
+            else if (g === "story-map") {
+                showClassic();
+                z = "map";
+                ne("map");
+            } else if (g === "story-family") {
+                he(m.prophet?.id || (b[y].people || []).find(ee));
+            } else if (g === "fulltrail") {
+                fullTrail = !fullTrail;
+                ne(ae(b[y]));
+            }             else if (g === "next") {
+            const w = b[y];
+            if (wantStory()) {
+                const pre = b.filter(isChapter1Step);
+                pre.indexOf(w) === pre.length - 1 ? le(1) : C(y + 1);
+            } else {
+                const T = k.get(w.id),
+                    H = O(T);
+                H.indexOf(w) === H.length - 1 ? le(T) : C(y + 1)
+            }
         } else g === "prev" ? C(y - 1) : g === "menu" ? Ce() : g === "search" ? (N(), gt()) : g === "home" ? se() : g === "chapter" ? Be(k.get(b[y].id)) : g === "more" ? vt() : g === "bm" ? ft() : g === "full" ? Fe(!document.body.classList.contains("full")) : g === "review" ? le(0, !0) : g === "lessons" ? (N(), yt()) : g === "bookmarks" ? (N(), wt()) : g === "reference" ? (N(), oe()) : g === "about" ? (N(), kt()) : g === "sync" ? (N(), ve()) : g === "qnext" ? Mt() : g === "quizhub" ? openQuizHub() : g === "qclose" && (j = null, v.get().pos && F.has(v.get().pos) ? C(R.get(v.get().pos)) : se())
     }), document.addEventListener("keydown", n => {
         if (n.key === "Escape") {
             Y.length ? P() : document.body.classList.contains("full") && Fe(!1);
             return
         }
-        Y.length || document.body.dataset.scr !== "stepScr" || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || (n.key === "ArrowRight" && document.querySelector('#sheet [data-act="next"]').click(), n.key === "ArrowLeft" && y > 0 && C(y - 1))
+        Y.length || document.body.dataset.scr !== "stepScr" || /INPUT|TEXTAREA/.test(document.activeElement?.tagName) || (n.key === "ArrowRight" && (document.querySelector('.st-nav [data-act="next"]') || document.querySelector('#sheet [data-act="next"]'))?.click(), n.key === "ArrowLeft" && y > 0 && C(y - 1))
     });
     let e = null,
         t = null,

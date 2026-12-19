@@ -278,7 +278,7 @@ export function familyHTML(model, id, opts = {}) {
     const sibs = [{ id, label: "This person", self: true }, ...fam.siblings];
     const many = sibs.length > 3;
 
-    const parentRow = `<div class="famv-tier"><div class="famv-k">Parents</div><div class="famv-parents">${parentSlot(model, fam.father, fam.fatherPlain, "Father")}${parentSlot(model, fam.mother, fam.motherPlain, "Mother")}</div></div>`;
+    const parentRow = `<div class="famv-tier"><div class="famv-k">Parents</div><div class="famv-parents">${parentSlot(model, fam.father, fam.fatherPlain, "Father")}${parentSlot(model, fam.mother, fam.motherPlain, "Mother")}</div><div class="famv-down" aria-hidden="true">↓</div></div>`;
     const midRow = `<div class="famv-tier"><div class="famv-k">This person and siblings</div>${many ? '<p class="famv-cue">Swipe sideways to see every sibling</p>' : ""}<div class="famv-sibs" tabindex="0">${sibs.map(it => it.self ? personCard(model, id, "This person", "famv-self") : personCard(model, it.id, it.label)).join("")}</div></div>`;
     const house = [];
     if (fam.spouses.length) house.push(groupBlock(model, spouseTitle, fam.spouses));
@@ -294,11 +294,9 @@ export function familyHTML(model, id, opts = {}) {
     return `<section class="famv" aria-label="Family of ${esc(displayName(model, id))}">
       <div class="lbl">Family hierarchy</div>
       ${parentRow}
-      <div class="famv-line" aria-hidden="true"></div>
       ${midRow}
-      <div class="famv-line" aria-hidden="true"></div>
       <div class="famv-tier">
-        <div class="famv-k">Spouse, children and household</div>
+        <div class="famv-k">Spouses, children and household</div>
         ${house.join("") || '<p class="famv-empty">No spouse or children are recorded for this person in the data yet.</p>'}
         ${other}
       </div>

@@ -22,6 +22,8 @@ function $(s) {
     const v = t => { const n = P(t); n && x.push(n); };
     (s.focus || []).forEach(v);
     (s.routes || []).forEach(t => t.via.forEach(v));
+    (s.unlocked || []).forEach(v);
+    (s.trail || []).forEach(v);
     x.length || v("makkah");
     let S = Math.min(...x.map(t => t.x)), z = Math.max(...x.map(t => t.x)), E = Math.min(...x.map(t => t.y)), H = Math.max(...x.map(t => t.y));
     const B = s.minSpan || 1100;
@@ -58,22 +60,25 @@ function $(s) {
         ["madinah", "badr"],
         ["madinah", "khaybar"]
     ].map(pair => {
+        if (!s.fullTrail) return "";
         const pts = pair.map(P).filter(Boolean);
         return pts.length === 2 ? '<path class="m-caravan" d="' + pathFrom(pts) + '"/>' : "";
     }).join("");
 
     let V = "", Y = "", C = "";
-    (s.routes || []).forEach((t, n) => {
-        const e = t.via.map(P).filter(Boolean);
-        if (e.length < 2) return;
-        const b = pathFrom(e);
-        const f = "ar" + n + Math.random().toString(36).slice(2, 6);
-        V += '<marker id="' + f + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="m-arw-' + (t.side || "a") + '" d="M0,0L10,5L0,10z"/></marker>';
-        Y += '<path class="m-rt m-rt-' + (t.side || "a") + '" d="' + b + '" stroke-width="' + a(3.5) + '" stroke-dasharray="' + a(1) + " " + a(7) + '" marker-end="url(#' + f + ')"/>';
-    });
+    if (s.fullTrail) {
+        (s.routes || []).forEach((t, n) => {
+            const e = t.via.map(P).filter(Boolean);
+            if (e.length < 2) return;
+            const b = pathFrom(e);
+            const f = "ar" + n + Math.random().toString(36).slice(2, 6);
+            V += '<marker id="' + f + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="m-arw-' + (t.side || "a") + '" d="M0,0L10,5L0,10z"/></marker>';
+            Y += '<path class="m-rt m-rt-' + (t.side || "a") + '" d="' + b + '" stroke-width="' + a(3.5) + '" stroke-dasharray="' + a(1) + " " + a(7) + '" marker-end="url(#' + f + ')"/>';
+        });
+    }
 
     const journey = (s.trail || []).map(P).filter(Boolean);
-    const trail = journey.length > 1 ? '<path class="m-trail" d="' + pathFrom(journey) + '" stroke-width="' + a(4.2) + '"/>' : "";
+    const trail = journey.length > 1 ? '<path class="m-trail' + (s.fullTrail ? " m-trail-full" : " m-trail-leg") + '" d="' + pathFrom(journey) + '" stroke-width="' + a(s.fullTrail ? 3.4 : 5.2) + '"/>' : "";
 
     const G = new Set(s.focus || []);
     const unlocked = new Set(s.unlocked || []);
@@ -83,7 +88,7 @@ function $(s) {
         const n = G.has(t.id), e = a(n ? 15 : 11);
         const pin = t.kind === "battle"
             ? '<path class="m-x" d="M' + (t.x - e / 2) + "," + (t.y - e / 2) + "l" + e + "," + e + "m0," + -e + "l" + -e + "," + e + '" stroke-width="' + a(n ? 3.2 : 2.2) + '"/>'
-            : '<circle class="m-pin" cx="' + t.x + '" cy="' + t.y + '" r="' + (e / 2) + '"/>';
+            : '<circle class="m-pin" cx="' + t.x + '" cy="' + t.y + '" r="' + (e / 2) + '" filter="url(#pinglow)"/>';
         const f = a(n ? 16 : 12);
         const left = t.x > U;
         const tx = left ? t.x - e * .9 : t.x + e * .9;
@@ -105,7 +110,8 @@ function $(s) {
     const from = s.animate && lastBox ? lastBox : box;
     lastBox = box;
     return '<svg class="jmap' + (s.animate ? " m-anim" : "") + '" viewBox="' + from + '" data-view="' + box + '" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + F(s.aria || "Map") + '"><defs>' + V +
-        '<pattern id="parch" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#efe2c4"/><path d="M0 14h28M14 0v28" stroke="#e2d2ae" stroke-width=".6"/></pattern></defs>' +
+        '<pattern id="parch" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#2a2118"/><path d="M0 14h28M14 0v28" stroke="#3a2e22" stroke-width=".6"/></pattern>' +
+        '<filter id="pinglow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
         '<rect class="m-sea" x="' + M + '" y="' + w + '" width="' + h + '" height="' + m + '"/>' +
         '<rect class="m-parch" x="' + M + '" y="' + w + '" width="' + h + '" height="' + m + '"/>' +
         D + ridges + caravan + I + trail + Y + K + C + compass + "</svg>";
