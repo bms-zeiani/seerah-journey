@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Seerah · Your journey</title>
+<meta name="claude:search" content="A study companion for the life of the Prophet Muhammad, peace be upon him, told step by step in eight chapters. Each step shows a map of marches, a family tree, the clans of Quraysh, a verse or where it sits in his life, with sources. Each chapter ends with a short quiz, and there are lessons, bookmarks and notes. A Seerah course and learning journey.">
+<meta name="theme-color" content="#F7F5F0">
+<meta name="description" content="The life of the Prophet ﷺ, step by step: a personal study journey following Yasir Qadhi's Seerah series.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Seerah">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ref.css">
+<link rel="stylesheet" href="j.css">
+<script>try{var t=JSON.parse(localStorage.getItem("seerah.j1")||"{}").theme||"auto";if(t==="auto")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div id="loading" role="status"><div class="spin"></div><p>Loading the journey…</p></div>
+<main id="home" hidden aria-label="Your journey"></main>
+<main id="stepScr" hidden aria-label="Step">
+  <div id="vis" aria-label="What helps this step"></div>
+  <header id="topbar"></header>
+  <section id="sheet" aria-live="polite"></section>
+  <div id="fbar"></div>
+</main>
+<main id="qScr" hidden aria-label="Quiz"></main>
+<div id="toast" role="status" hidden></div>
+<noscript><p style="padding:2rem">This app needs JavaScript.</p></noscript>
+<script type="module" src="journey.js"></script>
+</body>
+</html>
