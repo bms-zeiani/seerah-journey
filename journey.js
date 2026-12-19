@@ -41,8 +41,20 @@ import {
 import {
     setMap as Ue,
     mapSVG as ce,
-    placeOf as W
+    placeOf as W,
+    animateMap
 } from "./jmap.js";
+import {
+    ayahsForStep,
+    ayahHTML
+} from "./ayahs.js";
+import {
+    photoForStep,
+    photoHTML
+} from "./photos.js";
+import {
+    englishSource
+} from "./sources.js";
 import {
     createQuizBank as Ge
 } from "./jquiz.js";
@@ -126,7 +138,7 @@ async function Ze() {
     let l = 1;
     const i = new Map(D.map(o => [o.start, o.n]));
     for (const o of b) i.has(o.id) && (l = i.get(o.id)), k.set(o.id, l);
-    et(), re = Ge(m, b, o => k.get(o)), be(v.get().theme), v.onChange((o, h) => {
+    et(), re = Ge(), be(v.get().theme), v.onChange((o, h) => {
         be(o.theme), bt(h), q("#home").hidden || Ee()
     }), qt();
     const d = location.hash.match(/^#sync-([A-Za-z0-9]+)$/);
@@ -267,13 +279,13 @@ function Ee() {
                 o = u.filter(M => t[M.id]).length,
                 h = e.quiz?.[d.n],
                 p = o === u.length ? "done" : o ? "now" : "next",
-                r = h && h.best ? '<span class="tag t-t">Quiz ' + h.best + "/5</span>" : o === u.length ? '<span class="tag t-o">Quiz waiting</span>' : "";
+                r = h && h.best ? '<span class="tag t-t">Quiz ' + h.best + "/" + (h.total || 5) + "</span>" : o === u.length ? '<span class="tag t-o">Quiz waiting</span>' : "";
             return '<button class="chrow c-' + p + (s && k.get(s) === d.n ? " c-here" : "") + '" data-ch="' + d.n + '"><span class="chn">' + d.n + '</span><span class="cht"><b>' + c(d.en) + "</b><small>" + f(d.sub) + "</small>" + (o ? '<i class="bar"><i style="width:' + Math.round(100 * o / u.length) + '%"></i></i>' : "") + "</span>" + r + "</button>"
         }).join(""),
         a = s ? F.get(s) : null,
         l = a ? '<div class="cont"><div class="k">Continue \xB7 Chapter ' + k.get(a.id) + " \xB7 Step " + (O(k.get(a.id)).indexOf(a) + 1) + " of " + O(k.get(a.id)).length + '</div><div class="ct">' + f(a.t) + '</div><button class="btn inv" data-go-step="' + a.id + '">Carry on</button></div>' : `<div class="cont"><div class="k">Bismillah</div><div class="ct">The life of the Prophet \uFDFA, step by step</div><p>Eight chapters, from the Ka'bah's founding to his passing \uFDFA. Each step shows what helps it make sense, and each chapter ends with a short quiz.</p><button class="btn inv" data-ch="1">Begin</button></div>`,
         i = Object.values(e.wrong || {}).filter(d => d && d.n > 0).length;
-    q("#home").innerHTML = '<div class="hm"><header class="hm-h"><div><div class="k">The Seerah <span lang="ar">\u0627\u0644\u0633\u064A\u0631\u0629 \u0627\u0644\u0646\u0628\u0648\u064A\u0629</span></div><h1>Your journey</h1></div><div class="ibs"><button class="ib" data-act="search" aria-label="Search">' + x.search + '</button><button class="ib" data-act="menu" aria-label="Menu">' + x.menu + "</button></div></header>" + l + '<div class="hm-q">' + (i ? '<button class="pill" data-act="review">Review \xB7 ' + i + " to look at again</button>" : '<button class="pill" data-act="review">Review</button>') + '<button class="pill" data-act="lessons">Lessons</button><button class="pill" data-act="bookmarks">Saved</button></div><div class="lbl">Eight chapters</div><div class="chs">' + n + `</div><p class="foot">Follows Yasir Qadhi's Seerah series. Every step names its sources; where reports differ, the app says so.</p></div>`
+    q("#home").innerHTML = '<div class="hm"><header class="hm-h"><div><div class="k">The Seerah <span lang="ar">\u0627\u0644\u0633\u064A\u0631\u0629 \u0627\u0644\u0646\u0628\u0648\u064A\u0629</span></div><h1>Your journey</h1></div><div class="ibs"><button class="ib" data-act="search" aria-label="Search">' + x.search + '</button><button class="ib" data-act="menu" aria-label="Menu">' + x.menu + "</button></div></header>" + l + '<div class="hm-q">' + (i ? '<button class="pill" data-act="review">Review \xB7 ' + i + " to look at again</button>" : '<button class="pill" data-act="review">Review</button>') + '<button class="pill" data-act="quizhub">Quiz</button><button class="pill" data-act="lessons">Lessons</button><button class="pill" data-act="bookmarks">Saved</button></div><div class="lbl">Eight chapters</div><div class="chs">' + n + `</div><p class="foot">Follows Yasir Qadhi's Seerah series. Every step names its sources; where reports differ, the app says so.</p></div>`
 }
 
 function C(e, t = {}) {
@@ -342,7 +354,10 @@ function nt() {
         g = '<div class="sides">' + T(i[0], "a") + T(i[1], "b") + "</div>" + (H.length ? '<div class="who"><span class="lbl">Also here</span>' + H.map(L => '<button class="pp" data-go="' + c(L) + '">' + c(E(L)) + "</button>").join("") + "</div>" : "")
     } else M.length && (g = `<div class="who"><span class="lbl">Who's here</span>` + M.map(T => '<button class="pp" data-go="' + c(T) + '"><b>' + c(E(T)) + "</b><small>" + c(I(S(T))) + "</small></button>").join("") + "</div>");
     const w = n === s.length - 1;
-    q("#sheet").innerHTML = '<div class="grab" aria-hidden="true"></div><div class="sh-b" id="sheetBody">' + r + '<div class="chips">' + p + '</div><h1 class="st-t">' + f(e.t) + '</h1><p class="st-x">' + f(e.text) + "</p>" + g + (e.rem ? '<div class="rem"><b>Remember</b>' + f(e.rem) + "</div>" : "") + '<div class="acts"><button class="lnk" data-act="more">' + (e.more ? "Read more \xB7 where reports differ \xB7 sources" : "Sources and the episode") + ' \u203A</button><button class="ib sm' + (o ? " on" : "") + '" data-act="bm" aria-pressed="' + !!o + '" aria-label="Save this step">' + x.bm + '</button></div></div><div class="nav"><button class="b" data-act="prev" aria-label="Previous step"' + (y === 0 ? " disabled" : "") + ">" + x.back + '</button><button class="go" data-act="next">' + (w ? "Chapter " + t + " quiz" : "Next step") + x.next + "</button></div>", q("#fbar").innerHTML = '<div class="fb-t"><span class="k">Step ' + (n + 1) + " of " + s.length + "</span><b>" + f(e.t) + '</b></div><button class="ib" data-act="prev" aria-label="Previous">' + x.back + '</button><button class="ib dark" data-act="next" aria-label="Next">' + x.next + "</button>", ne(d)
+    const pic = photoHTML(photoForStep(e.id), c),
+        ay = ayahsForStep(e.id).map(v => ayahHTML(v, c)).join(""),
+        srcLine = (pic || ay) && (e.src || []).length ? '<p class="src-en">' + c(englishSource((e.src[0].l || e.src[0][0] || ""))) + "</p>" : "";
+    q("#sheet").innerHTML = '<div class="grab" aria-hidden="true"></div><div class="sh-b" id="sheetBody">' + r + '<div class="chips">' + p + '</div><h1 class="st-t">' + f(e.t) + '</h1>' + pic + srcLine + '<p class="st-x">' + f(e.text) + "</p>" + ay + g + (e.rem ? '<div class="rem"><b>Remember</b>' + f(e.rem) + "</div>" : "") + '<div class="acts"><button class="lnk" data-act="more">' + (e.more ? "Read more \xB7 where reports differ \xB7 sources" : "Sources and the episode") + ' \u203A</button><button class="ib sm' + (o ? " on" : "") + '" data-act="bm" aria-pressed="' + !!o + '" aria-label="Save this step">' + x.bm + '</button></div></div><div class="nav"><button class="b" data-act="prev" aria-label="Previous step"' + (y === 0 ? " disabled" : "") + ">" + x.back + '</button><button class="go" data-act="next">' + (w ? "Chapter " + t + " quiz" : "Next step") + x.next + "</button></div>", q("#fbar").innerHTML = '<div class="fb-t"><span class="k">Step ' + (n + 1) + " of " + s.length + "</span><b>" + f(e.t) + '</b></div><button class="ib" data-act="prev" aria-label="Previous">' + x.back + '</button><button class="ib dark" data-act="next" aria-label="Next">' + x.next + "</button>", ne(d)
 }
 
 function Le(e) {
@@ -377,7 +392,7 @@ function ne(e) {
     s.innerHTML = '<div class="v-in">' + i + "</div>" + o + a + l, d === "family" && requestAnimationFrame(() => {
         const h = s.querySelector(".kin-scroll");
         h && (h.scrollLeft = (h.scrollWidth - h.clientWidth) / 2)
-    })
+    }), d === "map" && requestAnimationFrame(() => animateMap(s))
 }
 
 function ot(e) {
@@ -398,9 +413,14 @@ function lt(e) {
             label: ""
         })),
         u = (e.pl || []).filter(o => W(o));
+    const unlocked = unlockedPlaces(),
+        trail = journeyTrail();
     return ce({
         focus: u,
         routes: d,
+        unlocked,
+        trail,
+        animate: true,
         w: s,
         h: n,
         topFrac: l / n,
@@ -408,6 +428,41 @@ function lt(e) {
         aria: "Map for " + e.t,
         minSpan: u.some(o => ["jerusalem", "constantinople", "ctesiphon", "abyssinia", "egypt", "busra", "yemen", "najran", "yamamah"].includes(o)) || d.some(o => o.via.some(h => ["jerusalem", "constantinople", "ctesiphon", "abyssinia", "egypt", "busra", "yemen", "mutah", "tabuk"].includes(h))) ? 1600 : 1100
     })
+}
+
+function spoilerMaxEp() {
+    const ep = currentEpisode();
+    if (ep != null) return ep;
+    const pos = v.get().pos;
+    const step = pos && F.get(pos);
+    const eps = (step?.eps || []).filter(n => n >= 1);
+    return eps.length ? Math.max(...eps) : 999;
+}
+
+function stepUnlocked(step) {
+    const max = spoilerMaxEp();
+    const eps = (step.eps || []).filter(n => n >= 1);
+    return !eps.length || Math.min(...eps) <= max;
+}
+
+function unlockedPlaces() {
+    const ids = [];
+    for (let i = 0; i <= y; i++) {
+        const step = b[i];
+        if (!stepUnlocked(step) && i < y) continue;
+        for (const pl of step.pl || [])
+            if (W(pl) && !ids.includes(pl)) ids.push(pl);
+    }
+    return ids;
+}
+
+function journeyTrail() {
+    const ids = [];
+    for (let i = 0; i <= y; i++) {
+        const pl = (b[i].pl || []).find(p => W(p));
+        if (pl && ids[ids.length - 1] !== pl) ids.push(pl);
+    }
+    return ids;
 }
 
 function ct(e, t) {
@@ -535,12 +590,13 @@ function personCardHTML(e) {
                 st: g
             }
         }),
-        u = b.filter(r => (r.people || []).includes(e)),
-        o = d.length ? d.map(r => "<" + (r.st ? 'button data-go-step="' + r.st.id + '"' : "div") + ' class="mo"><span class="tag t-t">' + (r.st ? "Ch " + k.get(r.st.id) : "Ep " + r.ep) + "</span><span>" + f(r.t) + "</span>" + (r.st ? "<i>\u203A</i>" : "") + "</" + (r.st ? "button" : "div") + ">").join("") : u.slice(0, 8).map(r => '<button data-go-step="' + r.id + '" class="mo"><span class="tag t-t">Ch ' + k.get(r.id) + "</span><span>" + f(r.t) + "</span><i>\u203A</i></button>").join(""),
+        u = b.filter(r => (r.people || []).includes(e) && stepUnlocked(r)),
+        o = (d.length ? d.filter(r => !r.ep || r.ep <= spoilerMaxEp()).map(r => "<" + (r.st ? 'button data-go-step="' + r.st.id + '"' : "div") + ' class="mo"><span class="tag t-t">' + (r.st ? "Ch " + k.get(r.st.id) : "Ep " + r.ep) + "</span><span>" + f(r.t) + "</span>" + (r.st ? "<i>\u203A</i>" : "") + "</" + (r.st ? "button" : "div") + ">").join("") : "") || u.map(r => '<button data-go-step="' + r.id + '" class="mo"><span class="tag t-t">Ch ' + k.get(r.id) + "</span><span>" + f(r.t) + "</span><i>\u203A</i></button>").join(""),
         h = m.flagText(e) || t.lun || "";
     return '<div class="pc-h"><h2>' + c(E(e)) + '</h2><div class="pc-ar" lang="ar" dir="rtl">' + c(t.ar || "") + "</div>" + (m.honor(t) ? '<div class="pc-hon" lang="ar">' + c(m.honor(t)) + "</div>" : "") + '</div><p class="pc-r">' + [t.rel || t.sx ? f(t.rel || t.sx) : "", t.aka ? '<span class="t">' + c(t.aka) + "</span>" : ""].filter(Boolean).join(" \xB7 ") + "</p>" + familyHTML(m, e, {
-        visible: familyVisible()
-    }) + n + (o ? '<div class="sec"><div class="lbl">In the journey</div>' + o + "</div>" : "") + (h ? '<div class="diff"><b>Note</b>' + f(h) + "</div>" : "") + me(t.src || [], "Sources for " + E(e))
+        visible: familyVisible(),
+        journey: o || '<p class="famv-empty">No unlocked milestone names this person yet.</p>'
+    }) + n + (h ? '<div class="diff"><b>Note</b>' + f(h) + "</div>" : "") + me((t.src || []).map(src => Array.isArray(src) ? [englishSource(src[0]), src[1]] : src), "Sources for " + E(e))
 }
 
 function he(e) {
@@ -584,9 +640,14 @@ function backOverlay() {
 }
 
 function ht(e) {
-    requestAnimationFrame(() => e.querySelectorAll(".kin-scroll").forEach(t => {
-        t.scrollLeft = (t.scrollWidth - t.clientWidth) / 2
-    }))
+    requestAnimationFrame(() => {
+        e.querySelectorAll(".kin-scroll").forEach(t => {
+            t.scrollLeft = (t.scrollWidth - t.clientWidth) / 2
+        });
+        const row = e.querySelector(".famv-sibs"),
+            self = row && row.querySelector(".famv-self");
+        if (row && self) row.scrollLeft = Math.max(0, self.offsetLeft - row.clientWidth / 2 + self.offsetWidth / 2)
+    })
 }
 
 function vt() {
@@ -596,10 +657,10 @@ function vt() {
         n = r => f(r).replace(/\[(\d+)\]/g, '<sup class="mref">[$1]</sup>'),
         a = t ? (t.secs || []).map(r => "<h3>" + f(r.h) + "</h3><p>" + n(r.p) + "</p>").join("") : "",
         l = t && (t.diff || []).length ? '<div class="diff"><b>Where reports differ</b><ul>' + t.diff.map(r => "<li>" + n(r) + "</li>").join("") + "</ul></div>" : "",
-        i = t && (t.src || []).length ? '<div class="sec"><div class="lbl">References for the account above</div><ol class="refs">' + t.src.map(r => "<li>" + (r.u ? '<a href="' + c(r.u) + '" target="_blank" rel="noopener">' + c(r.l) + "</a>" : c(r.l)) + "</li>").join("") + "</ol></div>" : "",
+        i = t && (t.src || []).length ? '<div class="sec"><div class="lbl">References for the account above</div><ol class="refs">' + t.src.map(r => "<li>" + (r.u ? '<a href="' + c(r.u) + '" target="_blank" rel="noopener">' + c(englishSource(r.l)) + "</a>" : c(englishSource(r.l))) + "</li>").join("") + "</ol></div>" : "",
         d = (e.eps || []).map(r => Z[r]).filter(Boolean).map(r => '<div class="epl"><b>Episode ' + r.n + "</b><span>" + c(r.title) + '</span><span class="epa">' + (r.yt ? '<a href="' + c(r.yt) + '" target="_blank" rel="noopener">' + x.play + "Watch</a>" : "") + (r.url ? '<a href="' + c(r.url) + '" target="_blank" rel="noopener">Notes</a>' : "") + "</span></div>").join(""),
         u = s.notes?.[e.id]?.t || "",
-        o = B('<div class="lbl">Step ' + (O(k.get(e.id)).indexOf(e) + 1) + " \xB7 Chapter " + k.get(e.id) + "</div><h2>" + f(e.t) + "</h2>" + (a ? '<div class="acc">' + a + "</div>" : `<p class="muted">There's no longer account for this step yet. Its sources are below.</p>`) + l + i + (d ? '<div class="sec"><div class="lbl">Listen again</div>' + d + "</div>" : "") + me(e.src || [], "Sources for this step") + '<div class="sec"><div class="lbl">My note</div><textarea id="noteTa" rows="4" placeholder="What struck you here?">' + c(u) + '</textarea><div class="nt-s" id="noteS"></div></div>', "more"),
+        o = B('<div class="lbl">Step ' + (O(k.get(e.id)).indexOf(e) + 1) + " \xB7 Chapter " + k.get(e.id) + "</div><h2>" + f(e.t) + "</h2>" + (a ? '<div class="acc">' + a + "</div>" : `<p class="muted">There's no longer account for this step yet. Its sources are below.</p>`) + l + i + (d ? '<div class="sec"><div class="lbl">Listen again</div>' + d + "</div>" : "") + me((e.src || []).map(src => ({ ...src, l: englishSource(src.l) })), "Sources for this step") + '<div class="sec"><div class="lbl">My note</div><textarea id="noteTa" rows="4" placeholder="What struck you here?">' + c(u) + '</textarea><div class="nt-s" id="noteS"></div></div>', "more"),
         h = o.querySelector("#noteTa");
     let p;
     h.addEventListener("input", () => {
@@ -731,7 +792,7 @@ function wt() {
 }
 
 function kt() {
-    B(`<h2>Sources and about</h2><p>A personal study companion that follows Yasir Qadhi's Seerah series, step by step. Every step names what it rests on: the Qur'an, hadith (with grades where given) and the classical Seerah books, mainly Ibn Hisham's edition of Ibn Ishaq. Where reports differ, the app shows each and doesn't choose.</p><p>The map is schematic, not to scale; places marked \u201Capprox.\u201D have uncertain locations. Family links follow the father's line in the data, with mothers and marriages where a source names them.</p><p class="muted small">Episode links open the lecture on YouTube and the lecture notes at arqadhi.blogspot.com. Fonts: Inter and Noto Naskh Arabic (SIL Open Font License).</p>`, "list")
+    B(`<h2>Sources and about</h2><p>A personal study companion that follows Yasir Qadhi's Seerah series, step by step. Every step names what it rests on: the Qur'an, hadith (with grades where given) and the classical Seerah books, mainly Ibn Hisham's Life of the Messenger of Allah, based on Ibn Ishaq. Where reports differ, the app shows each and doesn't choose. Arabic titles are given with a plain English description.</p><p>The map is a self-contained historical drawing of the 6th–7th century world around the Hijaz, not to scale; places marked “approx.” have uncertain locations. Family cards show parents, the person with siblings on one row, then spouses, children and that person's journey.</p><p>Anchor steps show bundled landscape and site photographs from Wikimedia Commons, with credit, and verified Qur'an passages with M.A.S. Abdel Haleem's English.</p><p class="muted small">Episode links open the lecture on YouTube and the lecture notes at arqadhi.blogspot.com. Fonts: Inter and Noto Naskh Arabic (SIL Open Font License).</p>`, "list")
 }
 
 function oe(e = "tree", t) {
@@ -787,15 +848,68 @@ function Be(e) {
 }
 let j = null;
 
+function currentMaxChapter() {
+    const ep = spoilerMaxEp();
+    const posId = v.get().pos;
+    const posIdx = posId && R.has(posId) ? R.get(posId) : (document.body.dataset.scr === "stepScr" ? y : 0);
+    let max = 1;
+    b.forEach((step, idx) => {
+        const eps = (step.eps || []).filter(n => n >= 1);
+        const open = eps.length ? Math.min(...eps) <= ep : idx <= posIdx;
+        if (open) max = Math.max(max, k.get(step.id) || 1);
+    });
+    return Math.min(8, max);
+}
+
+function missedIds() {
+    return Object.entries(v.get().wrong || {}).filter(([, i]) => i && i.n > 0).map(([i]) => i);
+}
+
+function openQuizHub() {
+    N();
+    const max = currentMaxChapter(),
+        unlocked = re.count(max),
+        missed = missedIds().filter(id => String(id).startsWith("q")).length,
+        mastery = v.get().mastery || {},
+        badges = D.map(ch => {
+            const m = mastery[ch.n] || 0;
+            return '<span class="qbadge' + (m ? " on" : "") + '">Ch ' + ch.n + (m ? " · " + m + "%" : "") + "</span>";
+        }).join("");
+    pe("#qScr");
+    q("#qScr").innerHTML = `<div class="qw"><div class="qh"><button class="ib" data-act="qclose" aria-label="Close quiz">${x.close}</button><div class="qp"><div class="k">Quiz</div><b>Study the Seerah</b></div></div><p class="muted">${unlocked} questions are unlocked up to chapter ${max}. Later chapters stay hidden until you reach them.</p><div class="qmodes"><button class="btn" data-act="qmode" data-mode="sprint">Quick 5-question sprint</button><button class="btn ghost" data-act="qmode" data-mode="deep">Chapter deep dive</button><button class="btn ghost" data-act="qmode" data-mode="family">Family &amp; companions</button><button class="btn ghost" data-act="qmode" data-mode="map">Map &amp; places</button><button class="btn ghost" data-act="qmode" data-mode="missed"${missed ? "" : " disabled"}>Review missed${missed ? " · " + missed : ""}</button></div><div class="lbl">Chapter filter</div><div class="qchaps"><button class="pill on" data-qch="0">All unlocked</button>${D.filter(ch => ch.n <= max).map(ch => `<button class="pill" data-qch="${ch.n}">Ch ${ch.n}</button>`).join("")}</div><div class="lbl">Chapter mastery</div><div class="qbadges">${badges}</div></div>`;
+    q("#qScr").dataset.chapter = "0";
+}
+
+function startMode(mode) {
+    const chapter = +(q("#qScr")?.dataset.chapter || 0);
+    const max = currentMaxChapter();
+    const n = re.modeRound(mode, {
+        chapter: chapter || 0,
+        maxChapter: chapter || max,
+        missed: missedIds()
+    });
+    if (!n.length) {
+        A(mode === "missed" ? "No missed questions yet" : "Not enough unlocked questions for that mode");
+        return;
+    }
+    j = {
+        n: chapter || max,
+        review: mode === "missed",
+        mode,
+        qs: n,
+        i: 0,
+        right: 0,
+        missed: [],
+        picked: null,
+        streak: v.get().streak || 0
+    }, pe("#qScr"), fe();
+}
+
 function le(e, t = !1) {
     N();
-    const s = v.get();
     let n;
-    if (t) {
-        const a = Object.entries(s.wrong || {}).filter(([, i]) => i && i.n > 0).sort((i, d) => d[1].n - i[1].n).map(([i]) => i),
-            l = D.filter(i => O(i.n).every(d => s.seen[d.id])).map(i => i.n);
-        n = re.review(a, l.length ? l : [k.get(b[y]?.id || "s1")])
-    } else n = re.round(e);
+    if (t) n = re.modeRound("missed", { missed: missedIds(), maxChapter: 8 });
+    else n = re.round(e, 5);
     if (!n.length) {
         A("Not enough to ask about yet");
         return
@@ -803,11 +917,13 @@ function le(e, t = !1) {
     j = {
         n: e,
         review: t,
+        mode: t ? "missed" : "chapter",
         qs: n,
         i: 0,
         right: 0,
         missed: [],
-        picked: null
+        picked: null,
+        streak: v.get().streak || 0
     }, pe("#qScr"), fe()
 }
 
@@ -817,7 +933,7 @@ function fe() {
         i: t,
         n: s,
         review: n
-    } = j, a = e[t], l = '<div class="qh"><button class="ib" data-act="qclose" aria-label="Close quiz">' + x.close + '</button><div class="qp"><div class="k">' + (n ? "Review" : "End of chapter " + s + " \xB7 " + c(U(s).en)) + '</div><i class="bar"><i style="width:' + (t + (j.picked !== null ? 1 : 0)) / e.length * 100 + '%"></i></i></div><b>' + (t + 1) + " / " + e.length + "</b></div>", i = a.step ? F.get(a.step) : null, d = i && (i.pl || []).some(p => W(p)) && a.id.startsWith("pl|") === !1 ? '<div class="qmap">' + ce({
+    } = j, a = e[t], l = '<div class="qh"><button class="ib" data-act="qclose" aria-label="Close quiz">' + x.close + '</button><div class="qp"><div class="k">' + (j.mode && j.mode !== "chapter" ? ({sprint:"Quick sprint",deep:"Chapter deep dive",family:"Family & companions",map:"Map & places",missed:"Review missed"}[j.mode] || "Quiz") : (n ? "Review" : "End of chapter " + s + " \xB7 " + c(U(s).en))) + '</div><i class="bar"><i style="width:' + (t + (j.picked !== null ? 1 : 0)) / e.length * 100 + '%"></i></i></div><b>' + (t + 1) + " / " + e.length + '</b><span class="qstreak">Streak ' + (j.streak || 0) + "</span></div>", i = a.step ? F.get(a.step) : null, d = i && (i.pl || []).some(p => W(p)) && a.id.startsWith("pl|") === !1 ? '<div class="qmap">' + ce({
         focus: i.pl.filter(p => W(p)),
         routes: X(i).map(p => ({
             ...p,
@@ -830,7 +946,7 @@ function fe() {
         const M = p === a.answer;
         let g = "";
         return u !== null && (g = M ? "ok" : r === u ? "no" : "dim"), '<button class="qc ' + g + '" data-pick="' + r + '"' + (u !== null ? " disabled" : "") + "><i></i><span>" + f(p) + "</span></button>"
-    }).join(""), h = u !== null ? '<div class="qfb ' + (a.choices[u] === a.answer ? "ok" : "no") + '"><b>' + (a.choices[u] === a.answer ? "Right." : "Not quite.") + "</b> " + (a.choices[u] === a.answer ? "" : "It's " + f(String(a.answer).replace(/[.\s]+$/, "")) + ". ") + f(a.explain || "") + (a.step ? ' <button class="lnk" data-peek="' + a.step + '">See the step</button>' : a.pid ? ' <button class="lnk" data-go="' + c(a.pid) + '">See who</button>' : "") + '</div><button class="btn wide" data-act="qnext">' + (t === e.length - 1 ? "See how you did" : "Next question") + "</button>" : "";
+    }).join(""), h = u !== null ? '<div class="qfb ' + (a.choices[u] === a.answer ? "ok" : "no") + '"><b>' + (a.choices[u] === a.answer ? "Right." : "Not quite.") + "</b> " + (a.choices[u] === a.answer ? "" : "It's " + f(String(a.answer).replace(/[.\s]+$/, "")) + ". ") + f(a.explain || "") + (a.quran ? ' <a class="lnk" href="' + c(a.quran) + '" target="_blank" rel="noopener">Read on Quran.com</a>' : "") + (a.step ? ' <button class="lnk" data-peek="' + a.step + '">See the step</button>' : a.pid ? ' <button class="lnk" data-go="' + c(a.pid) + '">See who</button>' : "") + '</div><button class="btn wide" data-act="qnext">' + (t === e.length - 1 ? "See how you did" : "Next question") + "</button>" : "";
     q("#qScr").innerHTML = '<div class="qw">' + l + '<div class="qcard">' + d + '<div class="qt">' + f(a.prompt) + (a.sub ? "<small>" + f(a.sub) + "</small>" : "") + '</div></div><div class="qcs">' + o + "</div>" + h + "</div>"
 }
 
@@ -838,14 +954,16 @@ function St(e) {
     const t = j.qs[j.i];
     j.picked = e;
     const s = t.choices[e] === t.answer;
-    s ? j.right++ : j.missed.push(t), v.set(n => {
+    s ? j.right++ : j.missed.push(t), j.streak = s ? (j.streak || 0) + 1 : 0, v.set(n => {
         const a = n.wrong[t.id] || {
             n: 0
         };
         n.wrong[t.id] = {
             n: s ? Math.max(0, a.n - 1) : a.n + 1,
             ts: Date.now()
-        }
+        };
+        n.streak = j.streak;
+        n.streakTs = Date.now();
     }), fe()
 }
 
@@ -866,11 +984,21 @@ function Mt() {
         i.quiz[e] = {
             best: Math.max(d.best || 0, s),
             last: s,
+            total: n.length,
             ts: Date.now()
-        }
+        };
+        i.mastery = i.mastery || {};
+        i.mastery[e] = Math.max(i.mastery[e] || 0, Math.round(100 * s / n.length));
     });
     const l = !t && e < 8 ? U(e + 1) : null;
-    q("#qScr").innerHTML = '<div class="qw done"><div class="qdn"><div class="lbl t">' + (t ? "Review done" : "Chapter " + e + " complete") + '</div><h2 class="big">' + (t ? "Well done" : c(U(e).en)) + '</h2><div class="dots">' + n.map((i, d) => '<i class="' + (d < s ? "on" : "") + '"></i>').join("") + '</div><div class="sc">' + s + " of " + n.length + " right</div>" + (a.length ? '<div class="vcard l"><div class="lbl">Worth another look</div>' + a.map(i => '<div class="ms"><b>' + f(i.prompt) + "</b>" + (i.sub ? "<small>" + f(i.sub) + "</small>" : "") + "<span>Answer: " + f(i.answer) + (i.step ? ' \xB7 <button class="lnk" data-go-step="' + i.step + '">open the step</button>' : "") + "</span></div>").join("") + '<p class="muted small">These will come back in Review.</p></div>' : "") + (t ? "" : `<button class="lnk" data-act="lessons">This chapter's lessons \u203A</button>`) + '</div><div class="btns col">' + (l ? '<button class="btn" data-ch="' + (e + 1) + '">Start chapter ' + (e + 1) + ": " + c(l.en) + "</button>" : "") + (!t && e === 8 ? '<button class="btn" data-act="home">Back to your journey</button>' : "") + (t ? '<button class="btn" data-act="review">Another review</button>' : '<button class="btn ghost" data-quiz="' + e + '">Try the quiz again</button>') + '<button class="btn ghost" data-act="home">All chapters</button></div></div>'
+    q("#qScr").innerHTML = '<div class="qw done"><div class="qdn"><div class="lbl t">' + (t ? "Review done" : "Round complete") + '</div><h2 class="big">' + (t ? "Well done" : (e && U(e) ? c(U(e).en) : "Quiz")) + '</h2><div class="dots">' + n.map((i, d) => '<i class="' + (a.some(m => m.id === i.id) ? "" : "on") + '"></i>').join("") + '</div><div class="sc">' + s + " of " + n.length + " right · streak " + (j.streak || 0) + "</div>" + (a.length ? '<div class="vcard l"><div class="lbl">Worth another look</div>' + a.map(i => '<div class="ms"><b>' + f(i.prompt) + "</b>" + (i.sub ? "<small>" + f(i.sub) + "</small>" : "") + "<span>Answer: " + f(i.answer) + (i.step ? ' \xB7 <button class="lnk" data-go-step="' + i.step + '">open the step</button>' : "") + "</span></div>").join("") + '<p class="muted small">These stay in Review missed until you get them right.</p></div>' : "") + (t ? "" : `<button class="lnk" data-act="lessons">This chapter's lessons \u203A</button>`) + '</div><div class="btns col">' + (a.length ? '<button class="btn" data-act="review">Retry missed</button>' : "") + '<button class="btn" data-act="quizhub">Next round</button>' + (l ? '<button class="btn ghost" data-ch="' + (e + 1) + '">Start chapter ' + (e + 1) + ": " + c(l.en) + "</button>" : "") + (!t && e === 8 ? '<button class="btn ghost" data-act="home">Back to your journey</button>' : "") + (t ? "" : '<button class="btn ghost" data-quiz="' + e + '">Try the quiz again</button>') + '<button class="btn ghost" data-act="home">All chapters</button></div></div>'
+}
+
+function inspectPlace(id) {
+    const place = W(id);
+    if (!place) return;
+    const steps = b.filter(s => (s.pl || []).includes(id) && stepUnlocked(s));
+    B('<div class="lbl">Place</div><h2>' + c(place.en) + '</h2><p class="muted" lang="ar" dir="rtl">' + c(place.ar || "") + "</p><p>" + (place.approx ? "This pin is approximate. " : "") + "Unlocked milestones at this place:</p>" + (steps.length ? steps.map(s => '<button class="mo" data-go-step="' + s.id + '"><span class="tag t-t">Ch ' + k.get(s.id) + "</span><span>" + f(s.t) + "</span><i>›</i></button>").join("") : '<p class="muted">No unlocked milestone is tied to this pin yet.</p>'), "list");
 }
 
 function be(e) {
@@ -893,7 +1021,23 @@ function qt() {
         const top = Y[Y.length - 1];
         if (top && !top.contains(n.target)) return;
         const a = n.target,
-            l = a.closest("[data-go]");
+            place = a.closest("[data-place]");
+        if (place) {
+            n.preventDefault(), inspectPlace(place.dataset.place);
+            return
+        }
+        const qch = a.closest("[data-qch]");
+        if (qch) {
+            q("#qScr").dataset.chapter = qch.dataset.qch;
+            q("#qScr").querySelectorAll("[data-qch]").forEach(btn => btn.classList.toggle("on", btn === qch));
+            return
+        }
+        const modeBtn = a.closest("[data-mode]");
+        if (modeBtn) {
+            startMode(modeBtn.dataset.mode);
+            return
+        }
+        const l = a.closest("[data-go]");
         if (l) {
             n.preventDefault(), he(l.dataset.go);
             return
@@ -952,7 +1096,7 @@ function qt() {
                 T = k.get(w.id),
                 H = O(T);
             H.indexOf(w) === H.length - 1 ? le(T) : C(y + 1)
-        } else g === "prev" ? C(y - 1) : g === "menu" ? Ce() : g === "search" ? (N(), gt()) : g === "home" ? se() : g === "chapter" ? Be(k.get(b[y].id)) : g === "more" ? vt() : g === "bm" ? ft() : g === "full" ? Fe(!document.body.classList.contains("full")) : g === "review" ? le(0, !0) : g === "lessons" ? (N(), yt()) : g === "bookmarks" ? (N(), wt()) : g === "reference" ? (N(), oe()) : g === "about" ? (N(), kt()) : g === "sync" ? (N(), ve()) : g === "qnext" ? Mt() : g === "qclose" && (j = null, v.get().pos && F.has(v.get().pos) ? C(R.get(v.get().pos)) : se())
+        } else g === "prev" ? C(y - 1) : g === "menu" ? Ce() : g === "search" ? (N(), gt()) : g === "home" ? se() : g === "chapter" ? Be(k.get(b[y].id)) : g === "more" ? vt() : g === "bm" ? ft() : g === "full" ? Fe(!document.body.classList.contains("full")) : g === "review" ? le(0, !0) : g === "lessons" ? (N(), yt()) : g === "bookmarks" ? (N(), wt()) : g === "reference" ? (N(), oe()) : g === "about" ? (N(), kt()) : g === "sync" ? (N(), ve()) : g === "qnext" ? Mt() : g === "quizhub" ? openQuizHub() : g === "qclose" && (j = null, v.get().pos && F.has(v.get().pos) ? C(R.get(v.get().pos)) : se())
     }), document.addEventListener("keydown", n => {
         if (n.key === "Escape") {
             Y.length ? P() : document.body.classList.contains("full") && Fe(!1);

@@ -1,1 +1,62 @@
-import{shortName as A}from"./lineage.js";import{placeOf as R}from"./jmap.js";const d=u=>{u=[...u];for(let h=u.length-1;h>0;h--){const M=Math.random()*(h+1)|0;[u[h],u[M]]=[u[M],u[h]]}return u},g=u=>[...new Set(u)];function E(u,h,M){const v=new Map(h.map(r=>[r.id,r])),w=r=>u.byId.get(r),C=new Map;for(const r of u.people)if(!r.grp){const t=A(r);C.set(t,(C.get(t)||0)+1)}const a=r=>{const t=w(r);if(!t)return"";if(t.id===u.prophet?.id)return"Muhammad \uFDFA";if(t.grp)return t.en;const o=A(t);return C.get(o)>1?t.en:o},b=r=>{const t=w(r);return t&&!t.grp&&!t.lin&&t.id!==u.prophet?.id},j=r=>h.filter(t=>M(t.id)===r),S=r=>g(j(r).flatMap(t=>t.people||[])).filter(b);function B(r){const t=[];for(const o of j(r)){(o.pl||[]).filter(e=>R(e)).length===1&&t.push("pl|"+o.id),(o.people||[]).filter(b).length&&t.push("who|"+o.id),o.rem&&t.push("rem|"+o.id);for(const e of(o.sides||[]).slice(0,2))for(const n of e.ids)b(n)&&t.push("side|"+o.id+"|"+n)}for(const o of S(r)){const i=w(o);i.rel&&i.rel.length<110&&!/himself/.test(i.rel)&&t.push("rel|"+o+"|"+r)}return t}function z(r){const[t,o,i]=r.split("|");if(t==="pl"){const e=v.get(o);if(!e)return null;const n=R(e.pl[0]);if(!n)return null;const s=g(h.flatMap(c=>c.pl||[])).map(R).filter(c=>c&&c.id!==n.id&&c.kind!=="region"),f=d(s).slice(0,3).map(c=>c.en);return W(r,"Where did this happen?","\u201C"+e.t+"\u201D",n.en,f,e.id,"This step takes place at "+n.en+".")}if(t==="who"){const e=v.get(o);if(!e)return null;const n=(e.people||[]).filter(b);if(!n.length)return null;const s=d(n)[0],f=M(e.id);let c=S(f).filter(p=>!(e.people||[]).includes(p)&&a(p)!==a(s));c.length<3&&(c=g(h.flatMap(p=>p.people||[])).filter(p=>b(p)&&!(e.people||[]).includes(p)));const m=g(d(c).map(a)).filter(p=>p!==a(s)).slice(0,3);return W(r,"Who is named in this step?","\u201C"+e.t+"\u201D",a(s),m,e.id,a(s)+" is named in this step. Others may have been there too; this asks only who the step names.",s)}if(t==="rem"){const e=v.get(o);if(!e||!e.rem)return null;const n=d(j(M(e.id)).filter(f=>f.rem&&f.rem!==e.rem)).map(f=>f.rem),s=n.length>=3?n:d(h.filter(f=>f.rem&&f.rem!==e.rem)).map(f=>f.rem);return W(r,"Which lesson goes with this step?","\u201C"+e.t+"\u201D",e.rem,g(s).slice(0,3),e.id,"The step's \u201CRemember\u201D line.")}if(t==="side"){const e=v.get(o);if(!e||!e.sides)return null;const n=e.sides.slice(0,2),s=n.findIndex(f=>f.ids.includes(i));return s<0?null:W(r,"Which side was "+a(i)+" on?","\u201C"+e.t+"\u201D",n[s].en,[n[1-s].en],e.id,a(i)+": "+n[s].en+".",i,!0)}if(t==="rel"){const e=w(o);if(!e||!e.rel)return null;const n=u.gender(e),s=l=>{const k=u.gender(w(l));return n&&k===n};let f=g(S(+i).concat(S(Math.max(1,+i-1)),S(Math.min(8,+i+1)))).filter(s);f.length<6&&(f=g(h.flatMap(l=>l.people||[])).filter(l=>b(l)&&s(l)));const c=l=>{const k=String(l).toLowerCase().replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean),I=new Set;for(let q=0;q+2<k.length;q++)I.add(k.slice(q,q+3).join(" "));return I},m=l=>String(l).toLowerCase().match(/[a-z']+/)?.[0]||"",p=c(e.rel),L=l=>[...c(l)].some(k=>p.has(k))||m(l)===m(e.rel),T=g(f.map(l=>w(l).rel).filter(l=>l&&l!==e.rel&&l.length<110&&!/himself/.test(l)&&!L(l)));if(!n||T.length<3)return null;const y=[];for(const l of d(T)){const k=c(l);if(y.every(I=>![...c(I)].some(q=>k.has(q))&&m(I)!==m(l))&&y.push(l),y.length===3)break}return y.length<3?null:W(r,"Who was "+a(o)+"?","",e.rel,y,null,"",o)}if(t==="q"){const e=w(o);if(!e||!e.q)return null;const n=g(S(+i).filter(s=>s!==o).map(a)).filter(s=>s!==a(o));return n.length<3?null:W(r,e.q,"",a(o),d(n).slice(0,3),null,"",o)}return null}function W(r,t,o,i,e,n,s,f,c){if(e=g(e).filter(p=>p&&p!==i),e.length<1)return null;const m=c?[i,...e]:d([i,...e]);return{id:r,prompt:t,sub:o,answer:i,choices:m,step:n,explain:s,pid:f}}function N(r,t=5){const o=d(B(r)),i=["pl","who","side","rel","rem"],e=[],n=new Set;for(let s=0;s<3&&e.length<t;s++)for(const f of d(i)){if(e.length>=t)break;const c=o.find(p=>p.startsWith(f+"|")&&!e.some(L=>L.id===p)&&(s>0||!n.has(p.split("|")[1])));if(!c)continue;const m=z(c);m&&(e.push(m),n.add(c.split("|")[1]))}return e}function P(r,t,o=8){const i=[];for(const n of r){if(i.length>=o)break;const s=z(n);s&&i.push(s)}const e=d(t.flatMap(B)).filter(n=>!i.some(s=>s.id===n));for(const n of e){if(i.length>=o)break;const s=z(n);s&&i.push(s)}return d(i)}return{round:N,review:P,make:z,ids:B}}export{E as createQuizBank};
+import { QUIZ_BANK, questionsFor } from "./quizbank.js";
+
+const shuffle = u => {
+    u = [...u];
+    for (let h = u.length - 1; h > 0; h--) {
+        const M = Math.random() * (h + 1) | 0;
+        [u[h], u[M]] = [u[M], u[h]];
+    }
+    return u;
+};
+
+function pack(q) {
+    const choices = shuffle(q.choices);
+    return {
+        id: q.id,
+        prompt: q.prompt,
+        sub: q.kind === "quran" ? "Qur'an connection" : q.kind === "family" ? "Family and companions" : q.kind === "geography" ? "Places" : q.kind === "chrono" ? "Chronology" : "Cause and turning point",
+        answer: q.answer,
+        choices,
+        step: q.step,
+        explain: q.explain,
+        quran: q.quran || "",
+        ch: q.ch,
+        kind: q.kind
+    };
+}
+
+export function createQuizBank() {
+    function round(chapter, n = 5) {
+        const pool = questionsFor({ chapter, maxChapter: chapter || 8 });
+        return shuffle(pool).slice(0, n).map(pack);
+    }
+    function modeRound(mode, opts = {}) {
+        const maxChapter = opts.maxChapter || 8;
+        const chapter = opts.chapter || 0;
+        const missed = opts.missed || [];
+        let pool = questionsFor({ chapter, mode, maxChapter, missed });
+        if (mode === "sprint") pool = shuffle(pool).slice(0, 5);
+        else if (mode === "deep") pool = shuffle(pool).slice(0, Math.min(10, pool.length));
+        else if (mode === "family" || mode === "map") pool = shuffle(pool).slice(0, Math.min(8, pool.length));
+        else if (mode === "missed") pool = shuffle(pool).slice(0, Math.min(8, pool.length));
+        else pool = shuffle(pool).slice(0, 5);
+        return pool.map(pack);
+    }
+    function review(ids, chapters) {
+        const missed = (ids || []).filter(id => String(id).startsWith("q"));
+        if (missed.length) return modeRound("missed", { missed, maxChapter: 8 });
+        const ch = (chapters && chapters[0]) || 1;
+        return round(ch, 5);
+    }
+    return {
+        round,
+        review,
+        modeRound,
+        bank: QUIZ_BANK,
+        count: (maxChapter = 8, chapter = 0) => questionsFor({ chapter, maxChapter }).length,
+        make: id => {
+            const q = QUIZ_BANK.find(x => x.id === id);
+            return q ? pack(q) : null;
+        }
+    };
+}
