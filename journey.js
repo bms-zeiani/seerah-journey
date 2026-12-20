@@ -67,7 +67,10 @@ import {
     discoveryHTML,
     mountStory,
     crossfadeScene,
-    stopAtmosphere
+    stopAtmosphere,
+    evidenceStripHTML,
+    hotspotButtonsHTML,
+    markDiscovery
 } from "./story.js";
 import * as v from "./store.js";
 const q = e => document.querySelector(e),
@@ -398,7 +401,7 @@ function renderStory() {
         if (panel) {
             host.querySelector(".st-meta small").textContent = (e.date || "") + " · Step " + (n + 1) + " of " + s.length;
             host.querySelector(".st-meta .bar>i").style.width = ((n + 1) / s.length * 100).toFixed(1) + "%";
-            panel.innerHTML = '<div class="k">Chapter ' + t + ' · Story Mode</div><h1>' + f(e.t) + '</h1><p class="st-sum">' + f(e.text) + "</p>" + storyPeopleHTML(e) + '<details class="st-src"><summary>Sources &amp; Reflection</summary>' + (e.rem ? '<div class="rem"><b>Remember</b>' + f(e.rem) + "</div>" : "") + ay + src + '<button class="lnk" data-act="more">Read more · where reports differ · sources ›</button></details>';
+            panel.innerHTML = '<div class="k">Chapter ' + t + ' · Story Mode</div><h1>' + f(e.t) + '</h1>' + evidenceStripHTML(e.id) + '<p class="st-sum">' + f(e.text) + "</p>" + storyPeopleHTML(e) + '<details class="st-src"><summary>Sources &amp; Reflection</summary>' + (e.rem ? '<div class="rem"><b>Remember</b>' + f(e.rem) + "</div>" : "") + ay + src + '<button class="lnk" data-act="more">Read more · where reports differ · sources ›</button></details>';
             const prev = host.querySelector('.st-nav [data-act="prev"]');
             if (prev) prev.disabled = y === 0;
             const go = host.querySelector('.st-nav [data-act="next"]');
@@ -406,7 +409,12 @@ function renderStory() {
         }
         const disc = host.querySelector("#storyDisc");
         if (disc) disc.hidden = true;
+        markDiscovery(host, null);
         if (lastStoryScene !== scene.id) crossfadeScene(host, scene);
+        else {
+            const hots = host.querySelector("#storyHots");
+            if (hots) hots.innerHTML = hotspotButtonsHTML(scene);
+        }
         lastStoryScene = scene.id;
         return;
     }
@@ -424,6 +432,7 @@ function renderStory() {
         peopleHTML: storyPeopleHTML(e),
         ayahHTML: ay,
         sourceHTML: src,
+        extrasHTML: evidenceStripHTML(e.id),
         nextLabel: n === s.length - 1 ? "Chapter 1 quiz" : "Next step",
         prevDisabled: y === 0
     });
@@ -444,6 +453,7 @@ function openDiscovery(hotId) {
     const ay = ayahsForStep(b[y].id).map(v => ayahHTML(v, c)).join("");
     box.innerHTML = discoveryHTML(hot, ay, storyPeopleHTML(b[y]));
     box.hidden = false;
+    markDiscovery(q("#story"), hotId);
 }
 
 function bindStorySwipe(stage) {
@@ -1276,6 +1286,7 @@ function qt() {
             else if (g === "hot-close") {
                 const box = q("#storyDisc");
                 if (box) box.hidden = true;
+                markDiscovery(q("#story"), null);
             } else if (g === "storymode") enterStoryMode();
             else if (g === "story-classic") showClassic();
             else if (g === "story-map") {

@@ -1,4 +1,4 @@
-import { sceneForStep } from "./scenes.js";
+import { sceneForStep, EVIDENCE_PILLS } from "./scenes.js";
 
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -99,13 +99,32 @@ export function startAtmosphere(canvas, mood) {
     state.fit = fit;
 }
 
-export function storyHTML(opts) {
-    const {
-        step, chapter, index, total, scene, peopleHTML, ayahHTML, sourceHTML, nextLabel, prevDisabled
-    } = opts;
-    const spots = (scene.hotspots || []).map(h =>
+export function hotspotButtonsHTML(scene) {
+    return (scene.hotspots || []).map(h =>
         `<button type="button" class="st-hot" data-hot="${h.id}" style="left:${h.x}%;top:${h.y}%" aria-label="${h.label}"><i></i><span>${h.label}</span></button>`
     ).join("");
+}
+
+export function evidenceStripHTML(stepId) {
+    if (stepId !== "s2") return "";
+    const pills = EVIDENCE_PILLS.map(p =>
+        `<button type="button" class="st-evpill" data-hot="${p.id}">${p.label}</button>`
+    ).join("");
+    return `<div class="st-evs"><div class="k">Explore the 4 Evidences</div><div class="st-evpills">${pills}</div></div>`;
+}
+
+export function markDiscovery(root, hotId) {
+    if (!root) return;
+    root.querySelectorAll(".st-hot, .st-evpill").forEach(el => {
+        el.classList.toggle("is-on", !!hotId && el.dataset.hot === hotId);
+    });
+}
+
+export function storyHTML(opts) {
+    const {
+        step, chapter, index, total, scene, peopleHTML, ayahHTML, sourceHTML, extrasHTML, nextLabel, prevDisabled
+    } = opts;
+    const spots = hotspotButtonsHTML(scene);
     return `<div class="st-root" data-scene="${scene.id}">
       <div class="st-stage" id="storyStage">
         <div class="st-ken" id="storyKen">
@@ -136,6 +155,7 @@ export function storyHTML(opts) {
         <div class="st-panel-b" id="storyPanelBody">
           <div class="k">Chapter ${chapter} · Story Mode</div>
           <h1>${step.titleHTML}</h1>
+          ${extrasHTML || ""}
           <p class="st-sum">${step.summaryHTML}</p>
           ${peopleHTML}
           <details class="st-src">
@@ -187,9 +207,7 @@ export function crossfadeScene(root, scene) {
         setTimeout(() => { if (!outgoing.classList.contains("is-on")) outgoing.hidden = true; }, 420);
         const hots = root.querySelector("#storyHots");
         if (hots) {
-            hots.innerHTML = (scene.hotspots || []).map(h =>
-                `<button type="button" class="st-hot" data-hot="${h.id}" style="left:${h.x}%;top:${h.y}%" aria-label="${h.label}"><i></i><span>${h.label}</span></button>`
-            ).join("");
+            hots.innerHTML = hotspotButtonsHTML(scene);
         }
         const ken = root.querySelector("#storyKen");
         if (ken && !reduceMotion()) {
